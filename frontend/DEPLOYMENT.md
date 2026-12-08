@@ -6,7 +6,7 @@ This guide details instructions for deploying the Thathvamasi client-side corpor
 
 ## 🏗️ Architecture Overview
 
-The frontend is built with **Vite 8** using a high-performance Multi-Page Application (MPA) architecture serving **36 static HTML entrypoints**, modular CSS, and client-side JavaScript with dynamic backend API integration.
+The frontend is built with **Vite 8** as a Multi-Page Application. `site/generate.js` renders every public page (49 pages) from the templates in `site/templates/` and the data in `site/data/` at the start of each `dev` or `build`; the admin console (`admin/index.html`) is the only hand-written page.
 
 ### Core Production Files Prepared:
 - **`Dockerfile`**: Production multi-stage Alpine build with hardened Nginx.
@@ -15,9 +15,9 @@ The frontend is built with **Vite 8** using a high-performance Multi-Page Applic
 - **`vercel.json`**: Vercel configuration with clean URLs and security headers.
 - **`netlify.toml`**: Netlify configuration with redirects and asset caching.
 - **`public/_redirects` & `public/_headers`**: Cloudflare Pages / Netlify static host directives.
-- **`public/sitemap.xml`**: Exhaustive XML sitemap for SEO discovery across all practices.
+- **`public/sitemap.xml`**: Generated with the pages on every build (git-ignored).
 - **`public/site.webmanifest`**: Progressive web application manifest.
-- **`404.html`**: Branded error page matching THC corporate aesthetic.
+- **`404.html`**: Branded error page (generated).
 - **`.github/workflows/frontend-production.yml`**: Automated CI/CD pipeline.
 
 ---
@@ -128,18 +128,19 @@ aws cloudfront create-invalidation --distribution-id YOUR_DIST_ID --paths "/*"
 | `VITE_SITE_URL` | Canonical URL of the platform | `https://thathvamasi.com` |
 | `VITE_API_ENDPOINT` | Base URL for FastAPI backend endpoints | `https://api.thathvamasi.com/api` (or `/api` if proxied) |
 | `VITE_GA_TRACKING_ID` | Google Analytics 4 Measurement ID | `G-THC2026PROD` |
-| `VITE_WHATSAPP_NUMBER`| Corporate WhatsApp contact number | `919442218900` |
+| `VITE_WHATSAPP_NUMBER`| Corporate WhatsApp contact number | `918940018882` |
 
 ---
 
 ## 🧪 Post-Deployment Verification Checklist
 
 - [ ] Homepage loads with HTTP 200 at `https://thathvamasi.com/`
-- [ ] Practice URLs resolve cleanly (e.g. `/services/executive-search.html`, `/business/company-registration.html`, `/industries/auto-ev.html`)
+- [ ] Practice URLs resolve cleanly (e.g. `/services/custom-software.html`, `/business/company-registration.html`, `/industries/auto-ev.html`)
 - [ ] 404 page renders for invalid routes (e.g. `/unknown-page`)
 - [ ] `https://thathvamasi.com/sitemap.xml` returns valid XML
 - [ ] `https://thathvamasi.com/robots.txt` is accessible
 - [ ] `https://thathvamasi.com/site.webmanifest` returns valid JSON
-- [ ] Candidate intake and requisition forms transmit successfully to API or gracefully fallback to local cache
+- [ ] The contact form ("Let's talk about your business") submits an enquiry that appears in the admin console
+- [ ] Admin login works with the production credentials (not the defaults)
 - [ ] Gzip compression is active (verify `Content-Encoding: gzip` in response headers)
 - [ ] Security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`) are present

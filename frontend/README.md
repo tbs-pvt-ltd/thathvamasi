@@ -1,150 +1,61 @@
+# Thathvamasi Business Solutions – Website
+
+[![Build & Deploy](https://github.com/EgalaivaSoftskillsPrivateLimited/thathvamasi/actions/workflows/frontend-production.yml/badge.svg)](https://github.com/EgalaivaSoftskillsPrivateLimited/thathvamasi/actions/workflows/frontend-production.yml)
+
+The public website and admin console for Thathvamasi Business Solutions, Coimbatore: software development, digital marketing, accounting and compliance, and software products (Payroll, ERP, CRM).
+
+## Quick start
+
+Requires Node.js 20 or later.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173 (add -- --host to open it from other devices)
+npm run build        # production bundle in dist/
+npm run preview      # serve dist/ locally
+```
+
+`build:prod` and `build:staging` build with `.env.production` and `.env.staging`.
+
 ## Editing the website
 
-Public pages are generated from `site/` every time `npm run dev` or `npm run build` runs. Do not edit the generated `.html` files; they are git-ignored.
+Public pages are generated from `site/` every time `npm run dev` or `npm run build` runs. Do not edit the generated `.html` files or `public/sitemap.xml`; they are git-ignored and rewritten on each run.
 
 | To change | Edit |
 | --- | --- |
-| Services and products | `site/data/catalog.js` |
-| Phone, email, address | `site/data/company.js` |
+| Services and products | `site/data/catalog.js` (accounting services: `site/data/finance.json`) |
+| Service page details (process, deliverables, tools) | `site/data/details.js` |
+| Phone, email, address, hours | `site/data/company.js` |
 | Industries and articles | `site/data/content.js` |
-| Page layout and sections | `site/templates/` |
-| Styling | `src/styles/site.css` |
+| Client logos | `site/data/clients.js` and `public/images/clients/` |
+| Page layout and sections | `site/templates/` (`pages.js`, `components.js`, `layout.js`, `legal.js`) |
+| Styling | `src/styles/site.css` (tokens in `base.css`, admin in `admin.css`) |
+| Behaviour (menu, sliders, forms) | `src/main.js` |
+| Photos | `public/images/stock/` (file names match the slugs used in the templates) |
 
----
-
-# Thathvamasi HR Consultancy (THC) - Corporate Web Platform
-
-[![Build & Deploy](https://github.com/EgalaivaSoftskillsPrivateLimited/thathvamasi/actions/workflows/deploy.yml/badge.svg)](https://github.com/EgalaivaSoftskillsPrivateLimited/thathvamasi/actions/workflows/deploy.yml)
-
-A state-of-the-art, high-performance corporate web platform and recruitment operations system for **Thathvamasi HR Consultancy (THC)**, headquartered in Coimbatore, Tamil Nadu, India.
-
----
-
-## 📁 Project File Structure
+## Project layout
 
 ```
-thathvamasi/
-├── .github/                         # CI/CD Workflows
-│   └── workflows/
-│       └── deploy.yml              # Automated build & verification
-├── .vscode/                        # IDE Configuration
-│   └── settings.json               # Formatting & syntax standards
-├── docs/                           # Documentation & Standard Operating Procedures
-│   └── SOP_FRONTEND_AND_OPERATIONS.md # Master Operational & Technical SOP
-├── frontend/                       # Frontend Web Application Root
-│   ├── public/                     # Public Static Assets
-│   │   ├── images/
-│   │   │   ├── logo/               # Brand logo & monogram assets
-│   │   │   │   └── thc_logo.jpg
-│   │   │   ├── heroes/             # Hero visual assets
-│   │   │   │   └── thc_hero.jpg
-│   │   │   ├── team/               # Executive leadership & consulting team
-│   │   │   │   └── thc_leadership.jpg
-│   │   │   └── campus/             # Tech campus & ecosystem imagery
-│   │   │       └── thc_growth.jpg
-│   │   ├── favicon.ico             # Browser tab favicon
-│   │   └── robots.txt              # SEO crawler instructions
-│   ├── services/                   # Multi-Page Service Practices (HTML)
-│   ├── src/                        # Application Source Code
-│   ├── components/                 # Modular UI & Section Components
-│   │   ├── ui/                     # UI Primitives
-│   │   │   ├── Toast.js            # Notification dispatcher
-│   │   │   └── Modal.js            # Accessible dialog controller
-│   │   ├── layout/                 # Layout elements (Header, Footer)
-│   │   ├── sections/               # Page Sections
-│   │   │   ├── Services.js         # Specialized service cards & category tabs
-│   │   │   └── Insights.js         # Market insights grid & search reader
-│   │   ├── forms/                  # Interactive Form Handlers
-│   │   │   ├── CandidateRegistrationForm.js # Multi-step candidate intake & resume dropzone
-│   │   │   ├── ClientRequisitionForm.js     # Corporate hiring requirements intake
-│   │   │   └── ContactForm.js               # General inquiry & WhatsApp launcher
-│   │   └── admin/                  # Command Center Module
-│   │       └── AdminDashboard.js   # Analytics, table search, status matrix & CSV exporter
-│   ├── styles/                     # Vanilla CSS Modular Design System
-│   │   ├── variables.css           # Tokens, palette, gradients, glassmorphism
-│   │   ├── base.css                # Typography reset, layout containers, animations
-│   │   ├── components.css          # Navbars, buttons, cards, dropzones, steppers
-│   │   ├── admin.css               # KPIs, bar charts, data tables, status badges
-│   │   └── responsive.css          # Breakpoints for tablet, mobile, and desktop
-│   ├── lib/                        # Shared Utilities & Infrastructure
-│   │   ├── storage.js              # LocalStorage state manager & event bus
-│   │   ├── validation.js           # Form validation routines
-│   │   └── csvExporter.js          # RFC 4180 compliant CSV export
-│   ├── config/                     # Domain & Business Configurations
-│   │   ├── site.config.js          # Brand identity, address, phone, social URLs
-│   │   └── services.config.js      # Service definitions & deliverables
-│   ├── data/                       # Initial Domain Seed Data
-│   │   └── mockData.js             # Realistic candidates, clients, blogs, metrics
-│   └── main.js                     # Master Application Entry Point
-├── .env.example                    # Environment variable template
-├── .gitignore                      # Git exclusion rules
-├── index.html                      # Semantic HTML5 Master Document
-├── package.json                    # NPM package metadata and scripts
-└── README.md                       # Repository overview & setup guide
+frontend/
+├── site/
+│   ├── generate.js        # renders every public page and the sitemap
+│   ├── data/              # services, company details, industries, articles, clients
+│   └── templates/         # page, component, layout and legal templates
+├── src/
+│   ├── main.js            # public site behaviour
+│   ├── admin.js           # admin console
+│   ├── lib/               # API client, CSV export, toasts
+│   └── styles/            # base.css, site.css, admin.css
+├── admin/index.html       # admin console (hand-written)
+├── public/                # static files copied as-is (images, favicons, robots.txt)
+├── nginx.conf, Dockerfile, docker-compose.yml, vercel.json, netlify.toml
+└── DEPLOYMENT.md          # deployment guide and post-deploy checklist
 ```
 
----
+## Backend
 
-## ⚡ Quick Start
+The contact form, articles and admin console talk to the FastAPI backend in `../backend` through `VITE_API_ENDPOINT` (in development, Vite proxies `/api` to `http://127.0.0.1:8000`). If the API is unreachable, the contact form offers WhatsApp and phone instead.
 
-### 1. Prerequisites
-- **Node.js:** v20.x or higher
-- **npm:** v10.x or higher
+## Deployment
 
-### 2. Installation
-```bash
-npm install
-```
-
-### 3. Development Server
-Start the development server with Hot Module Replacement (HMR):
-```bash
-npm run dev
-```
-
-### 4. Production Build
-Compile and bundle optimized production assets into `dist/`:
-```bash
-npm run build
-```
-
-### 5. Preview Production Build
-```bash
-npm run preview
-```
-
----
-
-## 🚀 Key Features
-
-1. **Brand Identity & Executive Aesthetics:**
-   - Deep Executive Sapphire, Royal Champagne Gold, and Emerald Teal palette.
-   - Glassmorphic translucent cards, custom CSS custom properties, and micro-animations.
-
-2. **Candidate Portal:**
-   - Multi-step registration (Personal details &rarr; Professional background &rarr; Resume upload).
-   - Drag-and-drop resume upload zone with file validation (`.pdf`, `.doc`, `.docx` up to 5MB).
-   - Instant reference ID generation (`THC-CAN-xxxxx`) and DPDP consent checkbox.
-
-3. **Employer Requisition Portal:**
-   - Detailed corporate requirement intake with vacancy count, timeline, and budget.
-   - Requisition tracking code (`THC-REQ-xxxxx`) with 48-Hour Shortlist Guarantee.
-
-4. **HR Command Center & Admin Portal:**
-   - Real-time KPI analytics (Total Candidates, Active Requisitions, Shortlisted Profiles).
-   - Pipeline charts and status distribution metrics.
-   - Searchable and filterable candidate database with status update dropdown.
-   - **One-click Export to CSV** functionality (`THC_Candidates_Registry_YYYY-MM-DD.csv`).
-   - Client requisitions management and blog publishing CMS.
-
-5. **Thought Leadership & HR Insights:**
-   - Filterable insights catalog (HR Compliance, Hiring Trends, Strategy).
-   - Full article modal reader with estimated reading times.
-
-6. **Coimbatore Corporate Hub:**
-   - Integrated contact form, direct telephone links, and one-click WhatsApp launcher.
-
----
-
-## 📖 Operational Documentation
-For comprehensive details on recruitment workflows, candidate intake, employer requisitions, and compliance, see [`docs/SOP_FRONTEND_AND_OPERATIONS.md`](docs/SOP_FRONTEND_AND_OPERATIONS.md).
+See [`DEPLOYMENT.md`](DEPLOYMENT.md). CI (`.github/workflows/frontend-production.yml`) builds and checks the bundle on every push to `main`, `client` and `staging`.
