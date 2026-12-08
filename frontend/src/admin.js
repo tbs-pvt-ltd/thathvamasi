@@ -1,218 +1,178 @@
-/**
- * Thathvamasi HR Consultancy (THC) - Admin Console Entry Point
- * Controls Administrator Authentication, Session Lifecycle, and Command Center
- */
-
-import { initToastSystem } from './components/ui/Toast.js';
-import { initModalSystem } from './components/ui/Modal.js';
+/** Admin console: sign-in, enquiry inbox and insight publishing. */
 import { Api } from './lib/api.js';
-import { initAdminDashboard } from './components/admin/AdminDashboard.js';
+import { toast } from './lib/toast.js';
+import { exportToCSV } from './lib/csvExporter.js';
 
-document.addEventListener('DOMContentLoaded', async () => {
-  // Initialize Toast and Modal UI systems
-  initToastSystem();
-  initModalSystem();
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
 
-  // DOM Elements
-  const adminLoginView = document.getElementById('adminLoginView');
-  const adminPortalView = document.getElementById('adminPortalView');
-  const adminLoginForm = document.getElementById('adminLoginForm');
-  const adminEmailInput = document.getElementById('adminEmailInput');
-  const adminPasswordInput = document.getElementById('adminPasswordInput');
-  const btnTogglePassword = document.getElementById('btnTogglePassword');
-  const pwdEyeOpen = document.getElementById('pwdEyeOpen');
-  const pwdEyeClosed = document.getElementById('pwdEyeClosed');
-  const btnAdminSubmit = document.getElementById('btnAdminSubmit');
-  const loginAlertBox = document.getElementById('loginAlertBox');
-  const loginAlertMsg = document.getElementById('loginAlertMsg');
-  const btnHeaderLogout = document.getElementById('btnHeaderLogout');
-  const btnExitAdmin = document.getElementById('btnExitAdmin');
-  const headerAuthBadge = document.getElementById('headerAuthBadge');
-  const sidebarUserName = document.getElementById('sidebarUserName');
-  const sidebarUserRole = document.getElementById('sidebarUserRole');
+let enquiries = [];
 
-  // Mobile Drawer Elements
-  const adminMobileSidebarToggle = document.getElementById('adminMobileSidebarToggle');
-  const adminSidebar = document.getElementById('adminSidebar');
-  const adminSidebarBackdrop = document.getElementById('adminSidebarBackdrop');
-  const adminSidebarClose = document.getElementById('adminSidebarClose');
+/** Builds an element. Visitor-supplied strings only ever become text nodes. */
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
 
-  let dashboardInitialized = false;
+const areaOf = (e) => (e.subject || 'Other').split(':')[0].trim();
 
-  function showAlert(message, type = 'error') {
-    if (!loginAlertBox || !loginAlertMsg) return;
-    loginAlertMsg.textContent = message;
-    loginAlertBox.className = `login-alert ${type}`;
-    loginAlertBox.style.display = 'flex';
-  }
-
-  function hideAlert() {
-    if (!loginAlertBox) return;
-    loginAlertBox.style.display = 'none';
-  }
-
-  function renderAuthenticatedState(user) {
-    if (adminLoginView) adminLoginView.style.display = 'none';
-    if (adminPortalView) {
-      adminPortalView.style.display = 'block';
-      adminPortalView.classList.add('active');
-    }
-    if (btnHeaderLogout) btnHeaderLogout.style.display = 'inline-flex';
-    if (headerAuthBadge) headerAuthBadge.style.display = 'inline-block';
-
-    if (sidebarUserName && user) {
-      sidebarUserName.textContent = user.full_name || 'Command Center';
-    }
-    if (sidebarUserRole && user) {
-      sidebarUserRole.textContent = user.email || 'Administrator';
-    }
-
-    if (!dashboardInitialized) {
-      initAdminDashboard();
-      dashboardInitialized = true;
-    } else {
-      // Trigger update of overview KPIs if already initialized
-      window.dispatchEvent(new CustomEvent('thc:data-changed'));
-    }
-  }
-
-  function renderUnauthenticatedState() {
-    if (adminPortalView) {
-      adminPortalView.style.display = 'none';
-      adminPortalView.classList.remove('active');
-    }
-    if (adminLoginView) adminLoginView.style.display = 'flex';
-    if (btnHeaderLogout) btnHeaderLogout.style.display = 'none';
-    if (headerAuthBadge) headerAuthBadge.style.display = 'none';
-    hideAlert();
-  }
-
-  // 1. Check Initial Authentication State on Page Load
-  async function checkInitialAuth() {
-    if (Api.isAdminAuthenticated()) {
-      const isValid = await Api.verifyAdminSession();
-      if (isValid) {
-        const user = Api.getAdminUser();
-        renderAuthenticatedState(user);
-        return;
-      }
-    }
-    renderUnauthenticatedState();
-  }
-
-  // 2. Handle Login Form Submission
-  if (adminLoginForm) {
-    adminLoginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      hideAlert();
-
-      const email = adminEmailInput ? adminEmailInput.value.trim() : '';
-      const password = adminPasswordInput ? adminPasswordInput.value.trim() : '';
-
-      if (!email || !password) {
-        showAlert('Please enter both email and password.');
-        return;
-      }
-
-      // Set loading state on button
-      if (btnAdminSubmit) {
-        btnAdminSubmit.disabled = true;
-        btnAdminSubmit.innerHTML = `
-          <svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;">
-            <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
-            <path d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
-          </svg>
-          <span>Authenticating...</span>
-        `;
-      }
-
-      try {
-        const result = await Api.adminLogin(email, password);
-
-        if (result.success) {
-          window.showToast?.('Authentication successful. Welcome to THC Command Center!', 'success');
-          renderAuthenticatedState(result.user);
-        } else {
-          showAlert(result.error || 'Authentication failed. Please verify credentials.');
-          window.showToast?.(result.error || 'Access denied', 'error');
-        }
-      } catch (err) {
-        showAlert('An unexpected error occurred during authentication. Please retry.');
-      } finally {
-        if (btnAdminSubmit) {
-          btnAdminSubmit.disabled = false;
-          btnAdminSubmit.innerHTML = `
-            <span>Sign In to Command Center</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          `;
-        }
-      }
-    });
-  }
-
-  // 3. Password Visibility Toggle
-  if (btnTogglePassword && adminPasswordInput) {
-    btnTogglePassword.addEventListener('click', () => {
-      const isPassword = adminPasswordInput.type === 'password';
-      adminPasswordInput.type = isPassword ? 'text' : 'password';
-      if (pwdEyeOpen) pwdEyeOpen.style.display = isPassword ? 'none' : 'block';
-      if (pwdEyeClosed) pwdEyeClosed.style.display = isPassword ? 'block' : 'none';
-    });
-  }
-
-  // 6. Mobile Sidebar Drawer Controls
-  function openMobileAdminSidebar() {
-    if (adminSidebar) adminSidebar.classList.add('open');
-    if (adminSidebarBackdrop) adminSidebarBackdrop.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeMobileAdminSidebar() {
-    if (adminSidebar) adminSidebar.classList.remove('open');
-    if (adminSidebarBackdrop) adminSidebarBackdrop.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-
-  if (adminMobileSidebarToggle) {
-    adminMobileSidebarToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (adminSidebar && adminSidebar.classList.contains('open')) {
-        closeMobileAdminSidebar();
-      } else {
-        openMobileAdminSidebar();
-      }
-    });
-  }
-
-  if (adminSidebarClose) {
-    adminSidebarClose.addEventListener('click', closeMobileAdminSidebar);
-  }
-
-  if (adminSidebarBackdrop) {
-    adminSidebarBackdrop.addEventListener('click', closeMobileAdminSidebar);
-  }
-
-  // Auto-close mobile sidebar when clicking a nav tab
-  const navTabs = document.querySelectorAll('.admin-nav-item');
-  navTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      if (window.innerWidth <= 992) {
-        closeMobileAdminSidebar();
-      }
-    });
+function showView(name) {
+  $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+  $$('[data-view]').forEach((b) => {
+    if (b.dataset.view === name) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
+}
 
-  // 5. Logout Action Listeners
-  async function performLogout() {
-    await Api.adminLogout();
-    renderUnauthenticatedState();
-    if (adminLoginForm) adminLoginForm.reset();
-    window.showToast?.('You have been logged out of the Command Center.', 'info');
-  }
+function openDetail(e) {
+  $('#detailName').textContent = e.name;
+  $('#detailList').replaceChildren(
+    ...[['Email', e.email], ['Phone', e.mobile], ['Interested in', e.subject], ['Received', e.date]]
+      .flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v || '—' })])
+  );
+  $('#detailMessage').textContent = e.message;
+  $('#replyEmail').href = `mailto:${encodeURIComponent(e.email).replace('%40', '@')}?subject=${encodeURIComponent(`Re: ${e.subject}`)}`;
+  const digits = String(e.mobile || '').replace(/\D/g, '');
+  const wa = $('#replyWhatsApp');
+  wa.hidden = digits.length < 10;
+  wa.href = `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
+  $('#detail').showModal();
+}
 
-  if (btnHeaderLogout) btnHeaderLogout.addEventListener('click', performLogout);
-  if (btnExitAdmin) btnExitAdmin.addEventListener('click', performLogout);
+function filtered() {
+  const term = $('#search').value.trim().toLowerCase();
+  const area = $('#areaFilter').value;
+  return enquiries.filter((e) =>
+    (!area || areaOf(e) === area) &&
+    (!term || [e.name, e.email, e.mobile, e.subject, e.message].join(' ').toLowerCase().includes(term)));
+}
 
-  // Run initial session verification
-  await checkInitialAuth();
+function renderTable() {
+  const list = filtered();
+  const rows = list.map((e) => {
+    const open = el('button', { type: 'button', className: 'button small', textContent: 'Open' });
+    open.addEventListener('click', () => openDetail(e));
+    return el('tr', {},
+      el('td', {}, el('strong', { textContent: e.name }), el('small', { textContent: e.email })),
+      el('td', {}, el('span', { className: 'tag', textContent: e.subject })),
+      el('td', {}, el('div', { className: 'clamp', textContent: e.message })),
+      el('td', { textContent: e.date }),
+      el('td', {}, open));
+  });
+  $('#rows').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colSpan: 5, className: 'empty', textContent: 'No enquiries to show.' }))]));
+}
+
+function renderOverview() {
+  const weekAgo = Date.now() - 7 * 864e5;
+  const counts = new Map();
+  enquiries.forEach((e) => counts.set(areaOf(e), (counts.get(areaOf(e)) || 0) + 1));
+  const areas = [...counts].sort((a, b) => b[1] - a[1]);
+  const max = areas[0]?.[1] || 1;
+
+  $('#kpiTotal').textContent = enquiries.length;
+  $('#kpiWeek').textContent = enquiries.filter((e) => new Date(e.date).getTime() >= weekAgo).length;
+  $('#kpiPhone').textContent = enquiries.filter((e) => /\d{6}/.test(String(e.mobile).replace(/\D/g, ''))).length;
+  $('#kpiTop').textContent = areas[0]?.[0] || '—';
+  $('#enquiryBadge').textContent = enquiries.length;
+
+  $('#areaChart').replaceChildren(...(areas.length ? areas.map(([name, n]) => {
+    const fill = el('i');
+    fill.style.width = `${(n / max) * 100}%`;
+    return el('div', {}, el('span', { textContent: name }), el('b', { textContent: n }), el('div', { className: 'track' }, fill));
+  }) : [el('p', { textContent: 'No data yet.' })]));
+
+  $('#latestList').replaceChildren(...(enquiries.length ? enquiries.slice(0, 5).map((e) => {
+    const btn = el('button', { type: 'button' }, el('strong', { textContent: e.name }), el('small', { textContent: `${e.subject} · ${e.date}` }));
+    btn.addEventListener('click', () => openDetail(e));
+    return el('li', {}, btn);
+  }) : [el('li', { textContent: 'Nothing yet.' })]));
+
+  const select = $('#areaFilter');
+  const current = select.value;
+  select.replaceChildren(el('option', { value: '', textContent: 'All areas' }), ...areas.map(([name]) => el('option', { value: name, textContent: name })));
+  select.value = counts.has(current) ? current : '';
+}
+
+async function load() {
+  const data = await Api.getEnquiries();
+  $('#loadError').hidden = data !== null;
+  if (data === null) return;
+  enquiries = data;
+  renderOverview();
+  renderTable();
+}
+
+function showApp(user) {
+  $('#loginView').hidden = true;
+  $('#appView').hidden = false;
+  $('#userEmail').textContent = user.email || '';
+  load();
+}
+
+function showLogin() {
+  $('#appView').hidden = true;
+  $('#loginView').hidden = false;
+}
+
+$$('[data-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+$('#search').addEventListener('input', renderTable);
+$('#areaFilter').addEventListener('change', renderTable);
+$('#refreshBtn').addEventListener('click', load);
+$('#retryBtn').addEventListener('click', load);
+$('#closeDetail').addEventListener('click', () => $('#detail').close());
+$('#showPassword').addEventListener('change', (e) => {
+  $('#loginForm').elements.password.type = e.target.checked ? 'text' : 'password';
 });
+
+$('#exportBtn').addEventListener('click', () => {
+  const ok = exportToCSV('thathvamasi_enquiries',
+    ['Name', 'Email', 'Phone', 'Interested in', 'Message', 'Status', 'Date'],
+    filtered().map((e) => [e.name, e.email, e.mobile, e.subject, e.message, e.status, e.date]));
+  if (!ok) toast('Nothing to export', 'error');
+});
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  $('#loginError').hidden = true;
+  const res = await Api.login(form.elements.email.value, form.elements.password.value, form.elements.remember.checked);
+  button.disabled = false;
+  if (res.ok) {
+    form.reset();
+    showApp(res.user);
+  } else {
+    $('#loginError').textContent = res.error;
+    $('#loginError').hidden = false;
+  }
+});
+
+$('#logoutBtn').addEventListener('click', async () => {
+  await Api.logout();
+  enquiries = [];
+  showView('overview');
+  showLogin();
+});
+
+$('#publishForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
+  const res = await Api.publishInsight({
+    ...data,
+    author: 'Thathvamasi',
+    image: '/images/web/studio.webp'
+  });
+  if (res.ok) {
+    form.reset();
+    toast('Insight published', 'ok');
+  } else {
+    toast('Could not publish. Please try again.', 'error');
+  }
+});
+
+const user = await Api.currentUser();
+if (user) showApp(user);
+else showLogin();

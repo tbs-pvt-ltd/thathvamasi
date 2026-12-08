@@ -1,10 +1,10 @@
 """
-Authentication API endpoints for Thathvamasi HR Consultancy
+Authentication API endpoints for Thathvamasi Business Solutions
 """
 
 import uuid
 from typing import Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 
 from app.core.config import settings
@@ -13,7 +13,8 @@ from app.core.security import (
     get_password_hash,
     create_access_token,
     get_current_user,
-    verify_token
+    verify_token,
+    limiter
 )
 from app.core.database import AsyncSessionLocal
 from app.models.user_model import User
@@ -33,7 +34,8 @@ async def auth_status():
 
 
 @router.post("/login", response_model=LoginResponse)
-async def login(login_data: LoginRequest):
+@limiter.limit("10/minute")
+async def login(request: Request, login_data: LoginRequest):
     """
     Admin login endpoint
     Authenticates administrator via email & password and returns a JWT Bearer token
@@ -52,7 +54,7 @@ async def login(login_data: LoginRequest):
         authenticated_user = {
             "id": "00000000-0000-0000-0000-000000000001",
             "email": settings.ADMIN_EMAIL,
-            "full_name": "THC Administrator",
+            "full_name": "Administrator",
             "role": "admin",
             "is_active": True
         }

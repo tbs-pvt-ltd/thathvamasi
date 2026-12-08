@@ -1,0 +1,483 @@
+{
+ "company-registration": {
+  "h1": "Company Registration & Business Formation",
+  "offerings": [
+   {
+    "title": "Private Limited Company Registration",
+    "text": "For businesses seeking a separate corporate legal entity, structured equity shareholding, and readiness for venture or angel investment.",
+    "points": [
+     "MCA Name reservation (RUN service)",
+     "Director Identification Number (DIN) & Class-3 DSC",
+     "Drafting e-MOA & e-AOA statutory charter",
+     "SPICe+ Part A & B filing coordination",
+     "Automated PAN, TAN, EPFO, ESIC & Bank A/c allotment"
+    ]
+   },
+   {
+    "title": "Limited Liability Partnership (LLP)",
+    "text": "Combines partnership management flexibility with separate corporate legal entity status and limited personal liability for partners.",
+    "points": [
+     "LLP-RUN name availability check",
+     "Designated Partner Identification Number (DPIN)",
+     "Drafting customized LLP Agreement",
+     "Form FiLLiP incorporation submission",
+     "Form 3 LLP agreement filing & tax guidance"
+    ]
+   },
+   {
+    "title": "One Person Company (OPC)",
+    "text": "For eligible individual entrepreneurs seeking the prestige and limited liability of a corporate company structure with a single shareholder.",
+    "points": [
+     "Eligibility review & single promoter guidance",
+     "Nominee director consent (Form INC-3) documentation",
+     "SPICe+ OPC electronic filing support",
+     "Post-incorporation compliance planning"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "How long does company registration take?",
+    "a": "The timeline generally takes between 3 to 5 working days, depending on document readiness, MCA name approval speed, and government processing times at CRC."
+   },
+   {
+    "q": "Which is better: Private Limited or LLP?",
+    "a": "A Private Limited Company is preferable for businesses seeking investor funding, equity shareholding and corporate brand presence. An LLP is ideal for service firms and partnerships looking for lower recurring compliance costs."
+   },
+   {
+    "q": "Can I register a company from my home address?",
+    "a": "Yes. A residential home address or rented apartment can be registered as the company's official registered office, provided an electricity bill and owner NOC are submitted."
+   },
+   {
+    "q": "Is GST included in company registration?",
+    "a": "GST registration is a separate statutory tax registration. We coordinate your GST registration immediately alongside or right after incorporation."
+   }
+  ]
+ },
+ "gst-tax": {
+  "h1": "GST, Income Tax & Tax Compliance Services",
+  "offerings": [
+   {
+    "title": "Monthly GST Compliance",
+    "text": "End-to-end management of monthly GST returns ensuring maximum Input Tax Credit (ITC) claim and zero late fee charges.",
+    "points": [
+     "GSTR-1 outward invoice filing by 11th of every month",
+     "GSTR-3B tax payment & summary return by 20th",
+     "Automated GSTR-2B purchase register reconciliation",
+     "Electronic cash & credit ledger balance optimization"
+    ]
+   },
+   {
+    "title": "Income Tax Return (ITR) Filing",
+    "text": "Accurate computation of total income, eligible deductions, advance tax credit and filing for individuals and corporate entities.",
+    "points": [
+     "ITR-1 to ITR-4 for individuals, professionals & firms",
+     "Corporate ITR-6 for Private Limited Companies",
+     "Form 168 (earlier 26AS), AIS and TIS cross-matching",
+     "Advance tax computation & MAT/AMT calculation"
+    ]
+   },
+   {
+    "title": "Annual GST Returns & Audit (GSTR-9 & 9C)",
+    "text": "Comprehensive annual reconciliation of books of accounts with filed returns to regularize turnover, tax paid and input tax credits.",
+    "points": [
+     "Annual GSTR-9 compilation and table reconciliation",
+     "GSTR-9C self-certified reconciliation statement",
+     "Identifying ITC lapses and reverse charge (RCM) liabilities",
+     "Voluntary tax payment assistance via Form DRC-03"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "When is the monthly GST filing deadline?",
+    "a": "For regular taxpayers, GSTR-1 (outward supplies) is due on the 11th of every month, and GSTR-3B (tax computation & payment) is due on the 20th of every month."
+   },
+   {
+    "q": "Can I claim ITC if the supplier has not filed GSTR-1?",
+    "a": "Under current GST law, Input Tax Credit can only be claimed if the corresponding invoice appears in your auto-populated GSTR-2B statement. We help identify missing suppliers proactively."
+   },
+   {
+    "q": "What is the turnover threshold for a tax audit?",
+    "a": "For businesses with more than 95% digital transactions, the tax audit threshold is ₹10 Crores turnover. For businesses with cash transactions exceeding 5%, the threshold is ₹1 Crore."
+   },
+   {
+    "q": "Can you assist with GST Department notices?",
+    "a": "Yes. We assist with drafting detailed factual replies to ASMT-10 scrutiny notices, DRC-01 demand intimations, and reconciliation mismatches before GST adjudicating authorities."
+   }
+  ]
+ },
+ "mca-compliance": {
+  "h1": "MCA & ROC Corporate Compliance",
+  "offerings": [
+   {
+    "title": "Annual Company ROC Filings",
+    "text": "Coordinating the preparation and submission of annual financial reports and shareholding patterns to the Registrar of Companies.",
+    "points": [
+     "Form AOC-4 (Balance Sheet, P&L & Auditor Report)",
+     "Form MGT-7 / MGT-7A (Annual Return & Shareholding)",
+     "Annual General Meeting (AGM) notice & minutes drafting",
+     "Director Report & statutory disclosure compilation"
+    ]
+   },
+   {
+    "title": "Director KYC & DIN Governance",
+    "text": "Keeping Director Identification Numbers verified and director details current on the MCA portal.",
+    "points": [
+     "DIR-3 KYC once every three financial years, due by 30 June",
+     "Changes in mobile, email or address reported within 30 days",
+     "Reactivation of deactivated DINs with MCA challan clearance",
+     "Updating director contact details, email & residential address"
+    ]
+   },
+   {
+    "title": "Event-Based Corporate Changes",
+    "text": "Statutory reporting and document drafting whenever structural, managerial or capital changes occur in your corporate entity.",
+    "points": [
+     "Appointment or resignation of directors (Form DIR-12)",
+     "Change of registered office address (Form INC-22)",
+     "Increase in authorized capital (Form SH-7) & allotment (PAS-3)",
+     "Bank loan charge creation, modification & satisfaction (CHG-1)"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "What is the penalty for late ROC filing?",
+    "a": "Under the Companies Act, delayed filing of Form AOC-4 and MGT-7 attracts an additional statutory fee of ₹100 per day of delay per form, with no upper cap. Proactive filing prevents heavy cumulative fines."
+   },
+   {
+    "q": "What happens if a company does not file for consecutive years?",
+    "a": "If a company fails to file annual returns for two consecutive years, the ROC may initiate strike-off proceedings and disqualify directors from holding office across any company for up to 5 years."
+   },
+   {
+    "q": "Is annual filing mandatory for small companies and OPCs?",
+    "a": "Yes. Even if a company has zero revenue or commercial activity during the financial year, filing Form AOC-4 and Form MGT-7A (simplified for small companies and OPCs) is strictly mandatory."
+   },
+   {
+    "q": "What are the annual filing requirements for LLPs?",
+    "a": "LLPs must file Form 11 (Annual Return) by May 30th and Form 8 (Statement of Account & Solvency) by October 30th every year. Delays also attract ₹100 per day statutory late fees."
+   }
+  ]
+ },
+ "trademark-ipr": {
+  "h1": "Trademark, Brand Protection & Licensing Services",
+  "offerings": [
+   {
+    "title": "Trademark Search & Filing (TM-A)",
+    "text": "From comprehensive phonetic search to immediate filing on the IP India portal to secure legal priority.",
+    "points": [
+     "Phonetic, wordmark & Vienna code conflict search",
+     "Nice Classification guidance across Classes 1 to 45",
+     "Drafting user affidavit & logo representation",
+     "Form TM-A electronic filing & official receipt in 24 hrs"
+    ]
+   },
+   {
+    "title": "Objection Replies & Prosecution",
+    "text": "Drafting robust legal responses to examination reports and representing brands through trademark prosecution.",
+    "points": [
+     "Drafting responses to Section 9 (distinctiveness) objections",
+     "Rebutting Section 11 (conflict with existing marks) grounds",
+     "Submitting documentary user evidence and turnover proof",
+     "Coordinating trademark hearing advocacy before Registry"
+    ]
+   },
+   {
+    "title": "Trade Licences & Commercial Permits",
+    "text": "Assistance obtaining municipal trade licenses and establishment registrations for commercial premises in Coimbatore.",
+    "points": [
+     "Coimbatore City Municipal Corporation Trade Licence",
+     "Tamil Nadu Shops & Commercial Establishments Act registration",
+     "FSSAI food business registration coordination",
+     "MSME Udyam certificate generation for priority lending"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "When can I start using the TM symbol?",
+    "a": "You can start using the ™ symbol immediately upon filing Form TM-A and obtaining your official application number. The registered ® symbol can only be used once the registration certificate is formally issued."
+   },
+   {
+    "q": "How long is a trademark valid in India?",
+    "a": "A registered trademark is valid for 10 years from the date of application. It can be renewed indefinitely every 10 years by paying the prescribed renewal fee."
+   },
+   {
+    "q": "Is there a government fee discount for Startups & MSMEs?",
+    "a": "Yes. Individuals, DPIIT Startups, and MSMEs with valid Udyam registration pay ₹4,500 government filing fee per class, compared to ₹9,000 for standard corporate applicants."
+   },
+   {
+    "q": "Do I need a Trade License in Coimbatore?",
+    "a": "Yes. Any commercial establishment, office, shop, or manufacturing premises operating within the Coimbatore City Municipal Corporation limits is required to hold an active Trade Licence."
+   }
+  ]
+ },
+ "accounting-cfo": {
+  "h1": "Accounting, MIS & Virtual CFO Services",
+  "offerings": [
+   {
+    "title": "Full-Cycle Cloud Bookkeeping",
+    "text": "Systematic recording of daily purchases, sales, bank entries and expense vouchers with supporting documentary proof.",
+    "points": [
+     "Purchase & sales voucher entry with GST classification",
+     "Weekly bank reconciliation & merchant gateway matching",
+     "Accounts payable & receivable ageing tracking",
+     "Tally Prime, Zoho Books or QuickBooks cloud maintenance"
+    ]
+   },
+   {
+    "title": "Monthly MIS & Management Reporting",
+    "text": "Customized executive dashboards delivering real insights into unit economics, gross margins, and operational burn rate.",
+    "points": [
+     "Monthly Profit & Loss (P&L) statement & Balance Sheet",
+     "Cash-flow statement (operating, investing, financing)",
+     "Budget vs. actual expense variance analysis",
+     "Segmental revenue & product line contribution margins"
+    ]
+   },
+   {
+    "title": "Virtual CFO Strategic Advisory",
+    "text": "Senior-level financial counsel for growing companies requiring capital planning, treasury oversight, and board reporting.",
+    "points": [
+     "Working capital management & liquidity runway planning",
+     "Bank CMA data preparation for credit limit enhancements",
+     "Internal control policy design & fraud prevention checks",
+     "Financial modelling for investor presentations & loans"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "Which accounting software do you support?",
+    "a": "We work extensively with Tally Prime, Zoho Books, QuickBooks, Busy, and customized enterprise ERP setups. We also assist with smooth migration from legacy spreadsheets to cloud systems."
+   },
+   {
+    "q": "How does Virtual CFO work?",
+    "a": "A Virtual CFO provides the strategic expertise of a full-time Chief Financial Officer on a fractional, flexible model. We attend your monthly reviews, analyze unit economics, and manage lender relationships."
+   },
+   {
+    "q": "Can you clear backlog accounting?",
+    "a": "Yes. If your books are behind by several months or years, our team performs dedicated catch-up bookkeeping to reconcile your past transactions and prepare for overdue tax filings."
+   },
+   {
+    "q": "Is my company's financial data secure?",
+    "a": "Yes. We operate under strict non-disclosure agreements (NDAs) and use secure cloud-encrypted storage with role-based access controls to safeguard your financial privacy."
+   }
+  ]
+ },
+ "audit-assurance": {
+  "h1": "Audit Preparation & Assurance Coordination",
+  "offerings": [
+   {
+    "title": "Statutory Audit File Preparation",
+    "text": "Compiling full trial balance schedules, depreciation registers, and supporting audit evidence ahead of formal statutory audit.",
+    "points": [
+     "Balance sheet item-wise scheduling & ledger verification",
+     "Fixed asset register reconciliation & physical verification",
+     "Trade receivables & trade payables circularization coordination",
+     "CARO 2020 reporting requirements readiness checklist"
+    ]
+   },
+   {
+    "title": "Internal Audit & Operations Review",
+    "text": "Evaluating operational workflows, inventory controls, and financial authorizations to identify revenue leakages.",
+    "points": [
+     "Procure-to-pay and order-to-cash process audit",
+     "Physical inventory count & scrap reconciliation",
+     "Payroll register & attendance authentication check",
+     "Internal Financial Controls (IFC) design assessment"
+    ]
+   },
+   {
+    "title": "Tax Audit Review",
+    "text": "Verification of turnover limits and expense disallowances, and compilation of the schedules for the tax audit report.",
+    "points": [
+     "Clause-by-clause review of the tax audit report",
+     "Verification of cash payments above statutory limits",
+     "Audit of TDS deductions against vendor expense ledgers",
+     "MSME delayed payment interest liability disclosures"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "What is the difference between internal and statutory audit?",
+    "a": "An internal audit is commissioned by management to evaluate internal controls and operational efficiency. A statutory audit is an independent review mandated by law to express an opinion on whether the financial statements present a true and fair view."
+   },
+   {
+    "q": "Who conducts the statutory audit?",
+    "a": "Under the Companies Act, statutory audits must be conducted by independent, practicing Chartered Accountants. We assist with preparing all files and working papers to ensure a smooth, qualification-free audit."
+   },
+   {
+    "q": "What is CARO 2020?",
+    "a": "The Companies (Auditor's Report) Order (CARO) 2020 requires statutory auditors to report on specific matters such as inventory records, loan defaults, internal audit adequacy, and timely payment of statutory dues."
+   },
+   {
+    "q": "Can you assist with due diligence for fundraising?",
+    "a": "Yes. When an investor or bank consortium evaluates your business, we organize financial data rooms, reconcile historical tax filings, and prepare normalized EBITDA models for rigorous investor scrutiny."
+   }
+  ]
+ },
+ "tds-tcs": {
+  "h1": "TDS, TCS & Withholding Tax Compliance",
+  "offerings": [
+   {
+    "title": "Quarterly TDS & TCS Returns",
+    "text": "Preparation and filing of quarterly returns for employee payroll and domestic vendor payments with full PAN verification.",
+    "points": [
+     "Form 138 (earlier 24Q) for salary TDS",
+     "Form 140 (earlier 26Q) for contractor, professional and rent TDS",
+     "Quarterly TCS return for applicable sales",
+     "Validation, filing and acknowledgement tracking"
+    ]
+   },
+   {
+    "title": "TDS Certificates (Forms 130 & 131)",
+    "text": "Generating and distributing digitally signed TDS certificates downloaded directly from the TRACES portal.",
+    "points": [
+     "Form 130 (earlier Form 16) for employees",
+     "Form 131 (earlier Form 16A) for vendors and professionals",
+     "TCS certificates for buyers",
+     "Bulk digital signing and email distribution"
+    ]
+   },
+   {
+    "title": "TRACES Default Rectification",
+    "text": "Auditing TRACES justification reports, resolving short-deduction or interest defaults, and submitting correction statements.",
+    "points": [
+     "Analyzing TRACES demand notices for late deduction / deposit interest",
+     "Correcting incorrect vendor PANs (resolving 20% non-PAN penalties)",
+     "Online challan matching (OLTAS) & unconsumed challan reallocation",
+     "Filing C1, C2, C3, and C5 correction statements to wipe out demands"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "When is monthly TDS required to be deposited?",
+    "a": "TDS deducted during any month must be deposited to the government treasury via Challan ITNS 281 on or before the 7th of the following month (except for March deductions, which are due by April 30th)."
+   },
+   {
+    "q": "What is the penalty for late filing of TDS returns?",
+    "a": "A late filing fee of ₹200 per day applies for every day of delay, up to the amount of tax deductible in the return."
+   },
+   {
+    "q": "What happens if a vendor does not provide a PAN?",
+    "a": "If a deductee does not give a valid PAN, TDS is deducted at a higher rate, which is generally 20% or more."
+   },
+   {
+    "q": "Which forms apply under the Income-tax Act, 2025?",
+    "a": "From 1 April 2026, Form 24Q became Form 138, 26Q became 140, Form 16 became 130 and 16A became 131. Returns for earlier periods continue on the old forms."
+   }
+  ]
+ },
+ "esi-epf": {
+  "h1": "ESI, EPF & Labour Compliance Services",
+  "offerings": [
+   {
+    "title": "Monthly EPF ECR Return Filing",
+    "text": "End-to-end processing of monthly employee and employer provident fund contributions before the 15th deadline.",
+    "points": [
+     "Wage register calculation (12% employee + 12% employer split)",
+     "EPF Account 1, 2 (admin), 10 (EPS) & 21 (EDLI) allocations",
+     "Electronic Challan cum Return (ECR) text generation & upload",
+     "Online payment challan generation and TRRN verification"
+    ]
+   },
+   {
+    "title": "Monthly ESIC Returns & Health Cards",
+    "text": "Calculating 0.75% employee and 3.25% employer contributions for eligible workers and managing Pehchan health benefits.",
+    "points": [
+     "Gross wage eligibility review (applicable up to ₹21,000/month)",
+     "Monthly contribution return submission on the ESIC portal",
+     "New employee insurance IP number generation",
+     "Pehchan biometric card facilitation for healthcare access"
+    ]
+   },
+   {
+    "title": "Employer Registration & Setup",
+    "text": "Procuring employer code numbers via Shram Suvidha portal and establishing compliant onboarding KYC processes.",
+    "points": [
+     "New EPF establishment registration (mandatory at 20 employees)",
+     "ESIC establishment code allotment (mandatory at 10 employees)",
+     "Universal Account Number (UAN) generation & Aadhaar linkage",
+     "Voluntary EPF coverage assistance for smaller startups"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "When does EPF registration become mandatory?",
+    "a": "EPF registration is mandatory for any commercial establishment or factory employing 20 or more persons. Establishments with fewer than 20 employees can also register voluntarily."
+   },
+   {
+    "q": "What is the wage threshold for ESIC coverage?",
+    "a": "ESIC applies to employees earning gross monthly wages up to ₹21,000 (or ₹25,000 for employees with disabilities). Once gross salary exceeds this threshold, the employee is exempt from ESIC."
+   },
+   {
+    "q": "What is the monthly filing due date for EPF and ESI?",
+    "a": "Both EPF and ESI monthly contribution returns and payments must be completed on or before the 15th of the following month. Delays attract statutory interest under Section 7Q and damages under Section 14B."
+   },
+   {
+    "q": "Can a director or partner be covered under EPF?",
+    "a": "Managing directors or working directors drawing a regular contractual salary can be covered under EPF, provided their employment relationship and wage structure meet EPFO rules."
+   }
+  ]
+ },
+ "financial-advisory": {
+  "h1": "Bank Loans, CMA Data & Financial Advisory",
+  "offerings": [
+   {
+    "title": "CMA Data Preparation (Forms I to VI)",
+    "text": "Preparation of standardized Credit Monitoring Arrangement financial packages required by all scheduled commercial banks.",
+    "points": [
+     "Form I: Existing & proposed working capital credit limits",
+     "Form II: Operating statement (revenue, direct costs & EBITDA)",
+     "Form III: Balance sheet analysis (tangible net worth & liabilities)",
+     "Form IV & V: Maximum Permissible Bank Finance (MPBF) calculation",
+     "Form VI: Fund-flow & cash-flow statement projections"
+    ]
+   },
+   {
+    "title": "Detailed Project Reports (DPR)",
+    "text": "Exhaustive technical and financial feasibility dossiers for term loans, factory expansion, and machinery acquisition.",
+    "points": [
+     "Executive business profile, industry outlook & promoter credentials",
+     "Technical project description, plant layout & machinery quotes",
+     "Total cost of project & means of finance (debt-equity mix)",
+     "5 to 7 year projected P&L, balance sheet, and DSCR metrics",
+     "Break-even point (BEP) and sensitivity risk analysis"
+    ]
+   },
+   {
+    "title": "Working Capital & MSME Lending Advisory",
+    "text": "Structuring bank credit proposals and resolving banker queries during credit committee appraisal.",
+    "points": [
+     "Working capital cycle assessment (debtor days, stock days)",
+     "CGTMSE collateral-free MSME loan scheme structuring",
+     "Bank loan interest rate reduction & takeover advisory",
+     "Direct representation during banker credit committee meetings"
+    ]
+   }
+  ],
+  "faqs": [
+   {
+    "q": "What is CMA Data and why do banks require it?",
+    "a": "CMA (Credit Monitoring Arrangement) data is a standardized financial report required by banks to analyze past performance and 5-year projections, ensuring that the borrower has sufficient operational cash flow to service debt."
+   },
+   {
+    "q": "What is an acceptable DSCR ratio for a bank term loan?",
+    "a": "Most commercial banks look for an average Debt Service Coverage Ratio (DSCR) between 1.50 and 2.00, demonstrating that the company generates 1.5 to 2 times the cash required to pay annual interest and principal installments."
+   },
+   {
+    "q": "What is the CGTMSE loan scheme?",
+    "a": "Credit Guarantee Fund Trust for Micro and Small Enterprises (CGTMSE) provides collateral-free loans up to ₹5 Crores for eligible manufacturing and service enterprises without requiring real estate collateral."
+   },
+   {
+    "q": "Can you help enhance existing bank CC/OD limits?",
+    "a": "Yes. If your business turnover has expanded and current limits are choked, we analyze your projected revenue and inventory cycles to structure an enhancement proposal for your bank credit committee."
+   }
+  ]
+ }
+}

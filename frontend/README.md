@@ -1,3 +1,17 @@
+## Editing the website
+
+Public pages are generated from `site/` every time `npm run dev` or `npm run build` runs. Do not edit the generated `.html` files; they are git-ignored.
+
+| To change | Edit |
+| --- | --- |
+| Services and products | `site/data/catalog.js` |
+| Phone, email, address | `site/data/company.js` |
+| Industries and articles | `site/data/content.js` |
+| Page layout and sections | `site/templates/` |
+| Styling | `src/styles/site.css` |
+
+---
+
 # Thathvamasi HR Consultancy (THC) - Corporate Web Platform
 
 [![Build & Deploy](https://github.com/EgalaivaSoftskillsPrivateLimited/thathvamasi/actions/workflows/deploy.yml/badge.svg)](https://github.com/EgalaivaSoftskillsPrivateLimited/thathvamasi/actions/workflows/deploy.yml)

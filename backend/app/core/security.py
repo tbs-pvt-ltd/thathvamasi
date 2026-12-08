@@ -21,7 +21,11 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 # JWT token handling
 security = HTTPBearer()
 
-limiter = Limiter(key_func=get_remote_address)
+def client_ip(request: Request) -> str:
+    """Caller address; the reverse proxy passes the real one in X-Real-IP."""
+    return request.headers.get("x-real-ip") or get_remote_address(request)
+
+limiter = Limiter(key_func=client_ip)
 
 def setup_security(app: FastAPI):
     """
@@ -114,7 +118,7 @@ async def get_current_user(
                 id=uuid.UUID("00000000-0000-0000-0000-000000000001"),
                 email=settings.ADMIN_EMAIL,
                 hashed_password="[system_admin_account]",
-                full_name="THC Administrator",
+                full_name="Administrator",
                 role="admin",
                 is_active=True,
                 is_verified=True,
@@ -123,6 +127,12 @@ async def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found"
+        )
+    
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Account is inactive"
         )
     
     return user

@@ -1,19 +1,21 @@
 """
-Contact API endpoints for Thathvamasi HR Consultancy
+Contact API endpoints for Thathvamasi Business Solutions
 """
 
+import logging
 from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, EmailStr, Field
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from app.core.database import get_db
 from app.models.contact_model import ContactEnquiry
-from app.core.config import settings
+from app.core.security import check_admin_permissions, limiter
 
 router = APIRouter(tags=["contact"])
+logger = logging.getLogger(__name__)
 
 
 class EnquiryCreate(BaseModel):
@@ -21,7 +23,7 @@ class EnquiryCreate(BaseModel):
     email: EmailStr
     mobile: Optional[str] = Field(None, max_length=50)
     subject: Optional[str] = Field("General Enquiry", max_length=255)
-    message: str = Field(..., min_length=5)
+    message: str = Field(..., min_length=5, max_length=5000)
 
 
 class EnquiryResponse(BaseModel):
@@ -42,28 +44,30 @@ class EnquiryResponse(BaseModel):
 async def contact_info():
     """Get corporate contact details"""
     return {
-        "company": "Thathvamasi HR Consultancy",
-        "headquarters": "Avinashi Road, Peelamedu, Coimbatore - 641004, Tamil Nadu, India",
-        "phone": "+91 94422 18900",
+        "company": "Thathvamasi Business Solutions",
+        "headquarters": "D.No. 145, 2nd Floor, 5th Street, Gandipuram, Coimbatore - 641012, Tamil Nadu, India",
+        "phone": "+91 89400 18882",
         "email": "info@thathvamasi.com",
         "working_hours": "Monday - Saturday: 9:00 AM - 6:30 PM IST"
     }
 
 
 @router.post("/enquiry")
+@limiter.limit("10/minute")
 async def submit_enquiry(
+    request: Request,
     enquiry: EnquiryCreate,
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Submit a general or recruitment enquiry from the website contact form
+    Submit an enquiry from the website contact form
     """
     try:
         new_enquiry = ContactEnquiry(
             name=enquiry.name.strip(),
             email=enquiry.email.strip().lower(),
             mobile=enquiry.mobile.strip() if enquiry.mobile else None,
-            subject=enquiry.subject.strip() if enquiry.subject else "General Recruitment Query",
+            subject=enquiry.subject.strip() if enquiry.subject else "General Enquiry",
             message=enquiry.message.strip(),
             status="new"
         )
@@ -73,7 +77,7 @@ async def submit_enquiry(
 
         return {
             "success": True,
-            "message": "Enquiry registered successfully. Our Coimbatore advisory desk will connect with you shortly.",
+            "message": "Enquiry registered successfully. Our team will connect with you shortly.",
             "data": {
                 "id": str(new_enquiry.id),
                 "name": new_enquiry.name,
@@ -83,20 +87,22 @@ async def submit_enquiry(
                 "created_at": new_enquiry.created_at.isoformat()
             }
         }
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to save enquiry")
         await db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to submit enquiry: {str(e)}"
+            detail="Failed to submit enquiry"
         )
 
 
 @router.get("/enquiries")
 async def list_enquiries(
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    admin=Depends(check_admin_permissions)
 ):
     """
-    List all enquiries for the HR Command Center
+    List all enquiries for the admin console
     """
     try:
         stmt = select(ContactEnquiry).order_by(desc(ContactEnquiry.created_at)).limit(100)
@@ -121,8 +127,9 @@ async def list_enquiries(
             "count": len(data),
             "data": data
         }
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to list enquiries")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to retrieve enquiries: {str(e)}"
+            detail="Failed to retrieve enquiries"
         )

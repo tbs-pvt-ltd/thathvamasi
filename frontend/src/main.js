@@ -1,417 +1,277 @@
-/**
- * Thathvamasi HR Consultancy (THC) - Application Entry Point
- * Theme: Zoho-Inspired Professional Enterprise Light Theme
- */
+import Lenis from 'lenis';
+import { Api } from './lib/api.js';
+import { toast } from './lib/toast.js';
 
-// Stylesheets
-import './styles/variables.css';
-import './styles/base.css';
-import './styles/components.css';
-import './styles/esight-theme.css';
-import './styles/admin.css';
-import './styles/responsive.css';
-import './styles/funnel-showcase.css';
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Core UI Components
-import { initToastSystem } from './components/ui/Toast.js';
-import { initModalSystem } from './components/ui/Modal.js';
-import { initFloatingWhatsApp } from './components/ui/FloatingWhatsApp.js';
+function navigation() {
+  const nav = $('[data-nav]');
+  const progress = $('[data-progress]');
+  const top = $('[data-top]');
+  const timeline = $('[data-timeline]');
 
-// Section Components
-import { initServicesSection } from './components/sections/Services.js';
-import { initIndustriesSection } from './components/sections/Industries.js';
-import { initInsightsSection } from './components/sections/Insights.js';
-import { initAiStudio } from './components/sections/AiStudio.js';
-
-// Scroll Reveal & Animations
-import { initScrollReveal } from './lib/scrollReveal.js';
-import { initSmoothScroll } from './lib/smoothScroll.js';
-
-// Form Components
-import { initCandidateForm } from './components/forms/CandidateRegistrationForm.js';
-import { initClientForm } from './components/forms/ClientRequisitionForm.js';
-import { initContactForm } from './components/forms/ContactForm.js';
-
-// Admin Portal
-import { initAdminDashboard } from './components/admin/AdminDashboard.js';
-
-// Navigation & Layout Behaviors
-function setupNavigation() {
-  const header = document.querySelector('.main-header');
-  const toggleBtn = document.getElementById('mobileMenuToggle');
-  const navMenu = document.getElementById('navMenu');
-  const navLinks = document.querySelectorAll('.nav-link');
-  const backToTop = document.getElementById('backToTopBtn');
-
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
-      header?.classList.add('scrolled');
-    } else {
-      header?.classList.remove('scrolled');
+  const onScroll = () => {
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    nav.classList.toggle('is-stuck', y > 24);
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+    top.classList.toggle('is-visible', y > 600);
+    if (timeline) {
+      const { top: t } = timeline.getBoundingClientRect();
+      const p = (window.innerHeight * 0.85 - t) / (window.innerHeight * 0.55);
+      timeline.style.setProperty('--p', Math.max(0, Math.min(p, 1)));
     }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
 
-    if (window.scrollY > 350) {
-      backToTop?.classList.add('visible');
-    } else {
-      backToTop?.classList.remove('visible');
-    }
-  });
+  // Solutions mega menu: hover on desktop, click and keyboard everywhere.
+  const mega = $('[data-mega]');
+  const megaBtn = $('button', mega);
+  let timer;
+  const setMega = (open) => {
+    clearTimeout(timer);
+    mega.classList.toggle('is-open', open);
+    nav.classList.toggle('is-open', open);
+    megaBtn.setAttribute('aria-expanded', String(open));
+  };
+  mega.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setMega(true); });
+  mega.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') timer = setTimeout(() => setMega(false), 160); });
+  megaBtn.addEventListener('click', (e) => setMega(e.pointerType === 'mouse' ? true : !mega.classList.contains('is-open')));
+  mega.addEventListener('focusout', (e) => { if (!mega.contains(e.relatedTarget)) setMega(false); });
+  document.addEventListener('click', (e) => { if (!mega.contains(e.target)) setMega(false); });
 
-  if (backToTop) {
-    backToTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
+  $$('[role="tab"]', mega).forEach((tab) => tab.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') tab.click(); }));
 
-  if (toggleBtn && navMenu) {
-    toggleBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('open');
-    });
-
-    navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        if (!link.classList.contains('dropdown-toggle')) {
-          navMenu.classList.remove('open');
-        }
-      });
-    });
-  }
-
-  // Handle dropdown toggle for mobile/touch
-  const dropdownContainers = document.querySelectorAll('.nav-item.has-dropdown, .hasDropdown');
-  dropdownContainers.forEach(container => {
-    const toggle = container.querySelector('.dropdown-toggle');
-    if (toggle) {
-      toggle.addEventListener('click', (e) => {
-        if (window.innerWidth <= 992) {
-          e.preventDefault();
-          e.stopPropagation();
-          const isOpen = container.classList.toggle('open');
-          const chevron = toggle.querySelector('svg');
-          if (chevron) {
-            chevron.style.transform = isOpen ? 'rotate(180deg)' : '';
-            chevron.style.transition = 'transform 0.25s ease';
-          }
-        }
-      });
-    }
-
-    container.querySelectorAll('.dropdown-item').forEach(item => {
-      item.addEventListener('click', () => {
-        navMenu?.classList.remove('open');
-        container.classList.remove('open');
-      });
-    });
+  // Mobile drawer
+  const drawer = $('[data-drawer]');
+  const opener = $('[data-drawer-open]');
+  const setDrawer = (open) => {
+    document.body.classList.toggle('drawer-open', open);
+    drawer.inert = !open;
+    opener.setAttribute('aria-expanded', String(open));
+  };
+  opener.addEventListener('click', () => setDrawer(true));
+  $$('[data-drawer-close]').forEach((el) => el.addEventListener('click', () => setDrawer(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { setDrawer(false); setMega(false); }
   });
 }
 
-// View Switcher (Main Website vs HR Command Center)
-function setupViewSwitching() {
-  const btnToggleAdmin = document.getElementById('btnToggleAdmin');
-  if (btnToggleAdmin) {
-    btnToggleAdmin.addEventListener('click', (e) => {
+function reveal() {
+  const items = $$('[data-reveal]');
+  if (calm || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, n) => {
+      e.target.style.transitionDelay = `${Math.min(n, 5) * 70}ms`;
+      e.target.classList.add('in');
+      // Clear the stagger so it does not delay later hover effects.
+      setTimeout(() => { e.target.style.transitionDelay = ''; }, 900);
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  items.forEach((el) => io.observe(el));
+}
+
+/** Photo collage drifts with the pointer; service cards tip towards it. */
+function motion() {
+  if (calm || !window.matchMedia('(hover: hover)').matches) return;
+  const area = (el) => {
+    const r = el.getBoundingClientRect();
+    return (e) => [(e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5];
+  };
+  $$('[data-parallax]').forEach((el) => {
+    const layers = $$('[data-depth]', el);
+    window.addEventListener('pointermove', (e) => {
+      const [x, y] = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5];
+      layers.forEach((l) => { l.style.transform = `translate3d(${x * l.dataset.depth}px, ${y * l.dataset.depth}px, 0)`; });
+    }, { passive: true });
+  });
+  $$('[data-tilt]').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const [x, y] = area(el)(e);
+      el.style.transform = `perspective(900px) rotateY(${x * 9}deg) rotateX(${y * -9}deg) scale(1.03)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+}
+
+function slider() {
+  $$('[data-slider]').forEach((root) => {
+    const slides = $$('.slide', root);
+    const current = $('[data-current]', root);
+    let i = 0;
+    let timer;
+    const show = (n) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.inert = k !== i; });
+      current.textContent = String(i + 1).padStart(2, '0');
+    };
+    // Pinned version: the section stays on screen while scrolling steps through 1, 2, 3 (and back).
+    const n = slides.length;
+    if (root.hasAttribute('data-scroll') && !calm && window.matchMedia('(min-width: 1041px) and (min-height: 640px)').matches) {
+      root.classList.add('scrolly');
+      root.style.setProperty('--n', n);
+      const range = () => Math.max(1, root.offsetHeight - window.innerHeight);
+      const update = () => {
+        const p = Math.min(1, Math.max(0, -root.getBoundingClientRect().top / range()));
+        root.style.setProperty('--p', p.toFixed(4));
+        const k = Math.min(n - 1, Math.floor(p * n));
+        if (k !== i) show(k);
+      };
+      const go = (k) => {
+        k = Math.max(0, Math.min(n - 1, k));
+        const top = root.getBoundingClientRect().top + window.scrollY + range() * (k + 0.5) / n;
+        if (window.lenis) window.lenis.scrollTo(top); else window.scrollTo({ top, behavior: 'smooth' });
+      };
+      $('[data-prev]', root).addEventListener('click', () => go(i - 1));
+      $('[data-next]', root).addEventListener('click', () => go(i + 1));
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+      return;
+    }
+    const stop = () => clearInterval(timer);
+    const play = () => { stop(); if (!calm) timer = setInterval(() => show(i + 1), 6000); };
+    $('[data-prev]', root).addEventListener('click', () => show(i - 1));
+    $('[data-next]', root).addEventListener('click', () => show(i + 1));
+    root.addEventListener('pointerenter', stop);
+    root.addEventListener('pointerleave', play);
+    root.addEventListener('focusin', stop);
+    play();
+  });
+}
+
+function tabs() {
+  $$('[data-tabs]').forEach((group) => {
+    const list = $('[role="tablist"]', group);
+    const buttons = $$('[role="tab"]', list);
+    const select = (btn) => {
+      buttons.forEach((b) => {
+        const on = b === btn;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+    };
+    select(buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0]);
+    buttons.forEach((b) => b.addEventListener('click', () => select(b)));
+    list.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!step) return;
       e.preventDefault();
-      window.location.href = '/admin/';
-    });
-  }
-
-  // Active navigation highlight on scroll
-  const sections = document.querySelectorAll('section[id]');
-  window.addEventListener('scroll', () => {
-    let current = '';
-    const scrollY = window.pageYOffset;
-
-    sections.forEach(section => {
-      const sectionHeight = section.offsetHeight;
-      const sectionTop = section.offsetTop - 120;
-      const sectionId = section.getAttribute('id');
-
-      if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-        current = sectionId;
-      }
-    });
-
-    navLinks.forEach(link => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === `#${current}`) {
-        link.classList.add('active');
-      }
+      const next = buttons[(buttons.indexOf(document.activeElement) + step + buttons.length) % buttons.length];
+      next.focus();
+      select(next);
     });
   });
 }
 
-// Hero & Header Search Navigation
-function setupHeroSearch() {
-  const btnHeaderSearch = document.getElementById('btnHeaderSearch');
-  if (btnHeaderSearch) {
-    btnHeaderSearch.addEventListener('click', () => {
-      document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
-    });
-  }
+function contactForms() {
+  const params = new URLSearchParams(window.location.search);
 
-  const searchInput = document.getElementById('heroKeywordInput');
-  const btnSearch = document.getElementById('btnHeroSearch');
+  $$('[data-contact-form]').forEach((form) => {
+    const { detail, message } = form.elements;
+    const services = JSON.parse(form.dataset.services || '{}');
+    const wanted = params.get('service');
+    if (wanted && services[wanted]) {
+      const chip = $(`input[name="area"][data-key="${wanted.split('/')[0]}"]`, form);
+      if (chip) chip.checked = true;
+      detail.value = services[wanted];
+    }
+    $$('input[name="area"]', form).forEach((r) => r.addEventListener('change', () => { detail.value = ''; }));
+    if (params.get('goal')) message.value = `Our goal: ${params.get('goal')}.\n`;
 
-  if (btnSearch && searchInput) {
-    btnSearch.addEventListener('click', () => {
-      const term = searchInput.value.trim().toLowerCase();
-      if (!term) {
-        window.showToast('Please type a skill or job title to search', 'info');
+    const status = $('.form-status', form);
+    const button = $('button[type="submit"]', form);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'form-status';
+      status.textContent = '';
+
+      const fields = $$('[required], [type="email"]', form);
+      fields.forEach((f) => f.setAttribute('aria-invalid', String(!f.checkValidity() || (f.required && f.type !== 'checkbox' && f.value.trim().length < (f.minLength > 0 ? f.minLength : 1)))));
+      const bad = fields.find((f) => f.getAttribute('aria-invalid') === 'true');
+      if (bad) {
+        status.classList.add('error');
+        status.textContent = 'Please complete your name, a valid email and a short message, and accept the terms.';
+        bad.focus();
         return;
       }
 
-      const candidateSkills = document.getElementById('candidateSkills');
-      if (candidateSkills) {
-        candidateSkills.value = term;
-      }
-      
-      const candidateSec = document.getElementById('candidates');
-      if (candidateSec) {
-        candidateSec.scrollIntoView({ behavior: 'smooth' });
-        window.showToast(`Search applied for: "${term}". Register your profile below!`, 'success');
-      }
-    });
+      const data = Object.fromEntries(new FormData(form));
+      button.disabled = true;
+      const result = await Api.submitEnquiry({
+        name: data.name.trim(),
+        email: data.email.trim(),
+        mobile: data.mobile.trim(),
+        subject: data.detail || data.area,
+        message: data.company.trim() ? `Company: ${data.company.trim()}\n\n${data.message.trim()}` : data.message.trim()
+      });
+      button.disabled = false;
 
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        btnSearch.click();
-      }
-    });
-  }
-}
-
-// Hero Radar Mandate Row Click Routing
-function setupHeroMandates() {
-  document.querySelectorAll('.radar-mandate-row, .mandate-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const role = item.getAttribute('data-role');
-      const ind = item.getAttribute('data-ind');
-
-      const roleInput = document.getElementById('empJobTitle') || document.getElementById('empRole');
-      if (roleInput && role) {
-        roleInput.value = role;
-      }
-      const indSelect = document.getElementById('empIndustry');
-      if (indSelect && ind) {
-        indSelect.value = ind;
-      }
-
-      if (window.showToast && role) {
-        window.showToast(`Selected Mandate: ${role}. Complete requisition details below!`, 'success');
+      if (result.ok) {
+        form.reset();
+        status.classList.add('ok');
+        status.textContent = 'Thank you. Your enquiry has reached us and we will be in touch.';
+        toast('Enquiry sent', 'ok');
+      } else {
+        // Keep what they typed and give another way to reach us.
+        status.classList.add('error');
+        const text = encodeURIComponent(`${data.detail || data.area}\n${data.name}\n${data.message}`);
+        status.innerHTML = `We could not send that just now. Please <a href="https://wa.me/918940018882?text=${text}" target="_blank" rel="noopener">send it on WhatsApp</a> or call +91 89400 18882.`;
       }
     });
   });
 }
 
-// Esight-Inspired Component Logic (Advisor Modal, FAQs, Mobile Drawer)
-export function initEsightComponents() {
-  const callPopup = document.getElementById('callPopup');
-  const openTriggers = document.querySelectorAll('.navConatctBox, [data-action="open-call-popup"]');
-  const closeBtns = document.querySelectorAll('.callPopupClose');
+/** Adds articles published from the admin console to the insights page. */
+async function liveInsights() {
+  const grid = $('[data-post-grid]');
+  if (!grid) return;
+  const posts = await Api.getInsights();
+  const view = $('[data-live-article]');
 
-  openTriggers.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (callPopup) callPopup.classList.add('active');
+  posts.forEach((post) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'post';
+    el.innerHTML = '<div class="post-body"><small class="post-meta"></small><h3></h3><p></p><span class="post-go">Read article</span></div>';
+    $('.post-meta', el).textContent = [post.categories?.[0] || 'Update', post.date].filter(Boolean).join(' · ');
+    $('h3', el).textContent = post.title;
+    $('p', el).textContent = post.excerpt;
+    el.addEventListener('click', () => {
+      view.innerHTML = '<h2></h2>';
+      $('h2', view).textContent = post.title;
+      // Published content is rendered as plain paragraphs, never as markup.
+      const doc = new DOMParser().parseFromString(String(post.content).replace(/<\/(p|h\d|li|div)>|<br\s*\/?>/gi, '$&\n'), 'text/html');
+      doc.body.textContent.split(/\n+/).map((s) => s.trim()).filter(Boolean).forEach((text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        view.append(p);
+      });
+      view.hidden = false;
+      view.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
     });
+    grid.prepend(el);
   });
-
-  closeBtns.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (callPopup) callPopup.classList.remove('active');
-    });
-  });
-
-  if (callPopup) {
-    callPopup.addEventListener('click', (e) => {
-      if (e.target === callPopup) {
-        callPopup.classList.remove('active');
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && callPopup.classList.contains('active')) {
-        callPopup.classList.remove('active');
-      }
-    });
-  }
-
-  // Interactive FAQ Accordions (Supports both .faqBox and .faqItem patterns)
-  const faqBoxes = document.querySelectorAll('.faqBox');
-  faqBoxes.forEach(box => {
-    const head = box.querySelector('.faqBoxHead');
-    const body = box.querySelector('.faqBoxBody');
-    if (head && body) {
-      head.addEventListener('click', () => {
-        const isOpen = box.classList.contains('active');
-        faqBoxes.forEach(other => {
-          if (other !== box) {
-            other.classList.remove('active');
-            const otherBody = other.querySelector('.faqBoxBody');
-            if (otherBody) otherBody.style.maxHeight = '0px';
-          }
-        });
-
-        if (isOpen) {
-          box.classList.remove('active');
-          body.style.maxHeight = '0px';
-        } else {
-          box.classList.add('active');
-          body.style.maxHeight = `${body.scrollHeight + 40}px`;
-        }
-      });
-    }
-  });
-
-  const faqItems = document.querySelectorAll('.faqItem');
-  faqItems.forEach(item => {
-    const header = item.querySelector('.faqHeader');
-    const body = item.querySelector('.faqBody');
-    if (header && body) {
-      header.addEventListener('click', () => {
-        const isOpen = item.classList.contains('active');
-        faqItems.forEach(other => {
-          if (other !== item) {
-            other.classList.remove('active');
-            const otherBody = other.querySelector('.faqBody');
-            if (otherBody) otherBody.style.maxHeight = '0px';
-          }
-        });
-
-        if (isOpen) {
-          item.classList.remove('active');
-          body.style.maxHeight = '0px';
-        } else {
-          item.classList.add('active');
-          body.style.maxHeight = `${body.scrollHeight + 40}px`;
-        }
-      });
-    }
-  });
-
-  // Mobile Sidemenu
-  const sidemenu = document.getElementById('sidemenu');
-  const backdrop = document.getElementById('sidemenuBackdrop');
-  const navToggleBtns = document.querySelectorAll('.navToggle, .navBarBox, #mobileNavToggle');
-  const closeSidemenu = document.querySelectorAll('.closeSidemenu');
-
-  function openMobileMenu() {
-    if (sidemenu) sidemenu.classList.add('active');
-    if (backdrop) backdrop.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeMobileMenu() {
-    if (sidemenu) sidemenu.classList.remove('active');
-    if (backdrop) backdrop.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-
-  if (sidemenu) {
-    navToggleBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (sidemenu.classList.contains('active')) {
-          closeMobileMenu();
-        } else {
-          openMobileMenu();
-        }
-      });
-    });
-
-    closeSidemenu.forEach(btn => {
-      btn.addEventListener('click', closeMobileMenu);
-    });
-
-    if (backdrop) {
-      backdrop.addEventListener('click', closeMobileMenu);
-    }
-
-    // Close when clicking outside on mobile
-    document.addEventListener('click', (e) => {
-      if (sidemenu.classList.contains('active') && !sidemenu.contains(e.target)) {
-        let isToggle = false;
-        navToggleBtns.forEach(btn => {
-          if (btn.contains(e.target)) isToggle = true;
-        });
-        if (!isToggle) closeMobileMenu();
-      }
-    });
-
-    // Close on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sidemenu.classList.contains('active')) {
-        closeMobileMenu();
-      }
-    });
-
-    // Mobile Sidemenu Accordion Toggle for Submenus
-    const submenuToggles = sidemenu.querySelectorAll('.sidemenuToggleBtn, .sidemenuHasSub > .sidemenuLink');
-    submenuToggles.forEach(toggle => {
-      toggle.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const parentLi = toggle.closest('.sidemenuHasSub');
-        if (!parentLi) return;
-        const isOpen = parentLi.classList.contains('open');
-
-        // Close other submenus for a clean single-open accordion
-        sidemenu.querySelectorAll('.sidemenuHasSub.open').forEach(item => {
-          if (item !== parentLi) {
-            item.classList.remove('open');
-            const btn = item.querySelector('.sidemenuToggleBtn');
-            if (btn) btn.setAttribute('aria-expanded', 'false');
-          }
-        });
-
-        if (isOpen) {
-          parentLi.classList.remove('open');
-          toggle.setAttribute('aria-expanded', 'false');
-        } else {
-          parentLi.classList.add('open');
-          toggle.setAttribute('aria-expanded', 'true');
-        }
-      });
-    });
-
-    // Close when clicking actual navigation destination links inside drawer
-    sidemenu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        const href = link.getAttribute('href');
-        if (!href || href === '#' || href === 'javascript:void(0)' || link.classList.contains('sidemenuToggleBtn')) {
-          return;
-        }
-        closeMobileMenu();
-      });
-    });
-  }
 }
 
-// Application Initialization
-document.addEventListener('DOMContentLoaded', () => {
-  initToastSystem();
-  initModalSystem();
-  setupNavigation();
-  setupViewSwitching();
-  setupHeroSearch();
-  setupHeroMandates();
-  initEsightComponents();
+function smoothScroll() {
+  if (calm) return;
+  window.lenis = new Lenis({ autoRaf: true, anchors: { offset: -70 }, prevent: (node) => node.classList?.contains('drawer') });
+}
 
-  initServicesSection();
-  initIndustriesSection();
-  initAiStudio();
-  initInsightsSection();
-  initCandidateForm();
-  initClientForm();
-  initContactForm();
-  if (document.getElementById('adminPortalView')) {
-    initAdminDashboard();
-  }
-  initScrollReveal();
-  initSmoothScroll();
-  initFloatingWhatsApp();
-
-  console.log("Thathvamasi HR Consultancy (THC) Enterprise Application initialized.");
-});
-
+navigation();
+reveal();
+tabs();
+motion();
+slider();
+contactForms();
+liveInsights();
+smoothScroll();

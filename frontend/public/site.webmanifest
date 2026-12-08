@@ -1,12 +1,12 @@
 {
-  "name": "Thathvamasi Business Solutions & HR Consultancy",
+  "name": "Thathvamasi Business Solutions",
   "short_name": "Thathvamasi",
-  "description": "Executive Search, Industrial Plant Staffing, and Statutory Corporate Advisory in Coimbatore and Pan-India",
+  "description": "Software, digital marketing, accounting and business products from one partner",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#002046",
+  "theme_color": "#ffffff",
   "orientation": "portrait-primary",
   "icons": [
     {

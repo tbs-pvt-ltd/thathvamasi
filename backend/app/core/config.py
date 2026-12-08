@@ -1,8 +1,10 @@
 """
-Configuration settings for Thathvamasi HR Consultancy backend
+Configuration settings for Thathvamasi Business Solutions backend
 """
 
+import logging
 import os
+import secrets
 from typing import List, Optional
 from pydantic_settings import BaseSettings
 from dotenv import load_dotenv
@@ -13,7 +15,7 @@ class Settings(BaseSettings):
     """Application settings"""
     
     # Application
-    APP_NAME: str = "Thathvamasi HR Consultancy"
+    APP_NAME: str = "Thathvamasi Business Solutions"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = os.getenv("DEBUG", "False").lower() == "true"
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
@@ -118,7 +120,7 @@ class Settings(BaseSettings):
     
     # WhatsApp
     WHATSAPP_NUMBER: str = os.getenv("WHATSAPP_NUMBER", "+919876543210")
-    WHATSAPP_MESSAGE: str = "Hello Thathvamasi HR Consultancy, I'm interested in..."
+    WHATSAPP_MESSAGE: str = "Hello Thathvamasi, I'm interested in..."
     
     # Security
     RATE_LIMIT_PER_MINUTE: int = 100
@@ -141,3 +143,17 @@ class Settings(BaseSettings):
         case_sensitive = True
 
 settings = Settings()
+
+# These values are published in the repository, so anyone could use them to forge an admin token.
+_PUBLIC_JWT_SECRETS = {
+    "",
+    "your-secret-key-change-in-production",
+    "thathvamasi_super_secret_jwt_signing_key_prod_2026",
+}
+if settings.ENVIRONMENT == "production":
+    _log = logging.getLogger(__name__)
+    if settings.JWT_SECRET_KEY in _PUBLIC_JWT_SECRETS:
+        settings.JWT_SECRET_KEY = secrets.token_urlsafe(48)
+        _log.warning("JWT_SECRET_KEY is unset or public. Using a temporary key; admins sign in again after each restart.")
+    if settings.ADMIN_PASSWORD == "admin123":
+        _log.warning("ADMIN_PASSWORD is still the public default. Set a strong one now.")

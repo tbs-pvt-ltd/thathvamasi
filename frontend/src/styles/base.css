@@ -1,155 +1,39 @@
-/* ==========================================================================
-   Thathvamasi HR Consultancy (THC) - Base & Layout
-   AUTHENTIC ZOHO.COM STYLING & TYPOGRAPHY
-   ========================================================================== */
-
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* Design tokens and element defaults shared by the website and admin console. */
+:root {
+  --ink: #101828;
+  --body: #475467;
+  --muted: #667085;
+  --accent: #1457c4;
+  --accent-dark: #0f4499;
+  --accent-soft: #edf3fd;
+  --ok: #067647;
+  --ok-soft: #e7f6ee;
+  --danger: #b42318;
+  --line: #e4e7ec;
+  --line-strong: #d0d5dd;
+  --tint: #f7f8fa;
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --sans: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  --r: 12px;
+  --r-lg: 16px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px -16px rgba(16, 24, 40, .18);
+  --shadow-lg: 0 24px 48px -24px rgba(16, 24, 40, .25);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --nav-h: 72px;
 }
-
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-  scroll-padding-top: 85px;
-  color-scheme: light;
-}
-
-body {
-  font-family: var(--font-family);
-  background-color: var(--bg-body);
-  color: var(--text-secondary);
-  line-height: 1.6;
-  min-height: 100vh;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Zoho Typography Standards */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  color: var(--text-heading);
-  line-height: 1.2;
-}
-
-h1 {
-  font-size: clamp(2.4rem, 4.2vw, 3.4rem);
-  font-weight: 400;                   /* Pure Zoho Regular weight - clean, airy, elegant */
-  letter-spacing: -0.015em;
-  color: #111111;
-}
-
-h2 {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-h3 {
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-h4 {
-  font-size: 1.05rem;
-  font-weight: 500;
-}
-
-p {
-  color: var(--text-secondary);
-  font-size: 1rem;
-  margin-bottom: 1rem;
-  line-height: 1.65;
-}
-
-p.lead {
-  font-size: 1.18rem;
-  color: var(--text-main);
-  line-height: 1.65;
-}
-
-a {
-  color: var(--text-link);
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-/* Zoho Divider Line Accent (Signature Zoho design element) */
-.zwc-divider-line {
-  position: relative;
-  display: inline-block;
-  margin-bottom: 14px;
-}
-
-.zwc-divider-line::after {
-  content: '';
-  display: block;
-  width: 44px;
-  height: 3px;
-  background: var(--zoho-red);
-  margin-top: 10px;
-}
-
-.zwc-divider-line.center::after {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.zwc-divider-line.blue::after { background: var(--zoho-blue); }
-.zwc-divider-line.green::after { background: var(--zoho-green); }
-.zwc-divider-line.purple::after { background: var(--color-ai-purple); }
-
-/* Containers */
-.content-wrap, .container {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 24px;
-  padding-right: 24px;
-}
-
-.container-narrow {
-  max-width: 860px;
-}
-
-/* Section Spacing */
-.section {
-  padding: 80px 0;
-  position: relative;
-}
-
-.section-bg-alt {
-  background-color: var(--bg-subtle);
-  border-top: 1px solid var(--border-light);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.section-header {
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto 52px auto;
-}
-
-.section-subtitle {
-  color: var(--text-muted);
-  font-size: 1.1rem;
-  line-height: 1.6;
-}
-
-/* Grid Layouts */
-.grid {
-  display: grid;
-  gap: 24px;
-}
-
-.grid-2 { grid-template-columns: repeat(2, 1fr); }
-.grid-3 { grid-template-columns: repeat(3, 1fr); }
-.grid-4 { grid-template-columns: repeat(4, 1fr); }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); font-size: 1rem; line-height: 1.65; color: var(--body); background: #fff; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img { max-width: 100%; display: block; }
+h1, h2, h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.18; margin: 0 0 .55em; text-wrap: balance; overflow-wrap: break-word; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); letter-spacing: -.025em; }
+h2 em { font-style: normal; color: var(--accent); }
+p { margin: 0 0 1em; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid #6c9df0; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: #fff; font-weight: 700; }
+.skip:focus { top: 12px; }

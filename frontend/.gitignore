@@ -37,3 +37,19 @@ pnpm-debug.log*
 # OS Generated
 .DS_Store
 Thumbs.db
+
+# Pages generated from site/ by vite.config.js
+/index.html
+/404.html
+/about.html
+/contact.html
+/insights.html
+/privacy-policy.html
+/terms-conditions.html
+/services/
+/marketing/
+/business/
+/products/
+/industries/
+/insights/
+/public/sitemap.xml

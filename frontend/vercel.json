@@ -61,5 +61,117 @@
       "source": "/api/(.*)",
       "destination": "https://api.tbspltd.com/api/$1"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/services/executive-search",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/executive-search.html",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/permanent-staffing",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/permanent-staffing.html",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/it-recruitment",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/it-recruitment.html",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/industrial-manufacturing",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/industrial-manufacturing.html",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/contract-staffing",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/contract-staffing.html",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/turnkey-rpo",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/turnkey-rpo.html",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/campus-hiring",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/campus-hiring.html",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/hr-compliance",
+      "destination": "/business/esi-epf.html",
+      "permanent": true
+    },
+    {
+      "source": "/services/hr-compliance.html",
+      "destination": "/business/esi-epf.html",
+      "permanent": true
+    },
+    {
+      "source": "/services/payroll-management",
+      "destination": "/products/payroll.html",
+      "permanent": true
+    },
+    {
+      "source": "/services/payroll-management.html",
+      "destination": "/products/payroll.html",
+      "permanent": true
+    },
+    {
+      "source": "/services/erp-crm",
+      "destination": "/products/erp.html",
+      "permanent": true
+    },
+    {
+      "source": "/services/erp-crm.html",
+      "destination": "/products/erp.html",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/terms-conditions.html",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service.html",
+      "destination": "/terms-conditions.html",
+      "permanent": true
+    }
   ]
 }

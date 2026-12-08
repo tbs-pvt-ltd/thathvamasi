@@ -8,5 +8,29 @@
 # API Reverse Proxy (can be redirected to live backend)
 /api/*  https://api.tbspltd.com/api/:splat  200
 
+# Retired pages
+/services/executive-search  /services/  301
+/services/executive-search.html  /services/  301
+/services/permanent-staffing  /services/  301
+/services/permanent-staffing.html  /services/  301
+/services/it-recruitment  /services/  301
+/services/it-recruitment.html  /services/  301
+/services/industrial-manufacturing  /services/  301
+/services/industrial-manufacturing.html  /services/  301
+/services/contract-staffing  /services/  301
+/services/contract-staffing.html  /services/  301
+/services/turnkey-rpo  /services/  301
+/services/turnkey-rpo.html  /services/  301
+/services/campus-hiring  /services/  301
+/services/campus-hiring.html  /services/  301
+/services/hr-compliance  /business/esi-epf.html  301
+/services/hr-compliance.html  /business/esi-epf.html  301
+/services/payroll-management  /products/payroll.html  301
+/services/payroll-management.html  /products/payroll.html  301
+/services/erp-crm  /products/erp.html  301
+/services/erp-crm.html  /products/erp.html  301
+/terms-of-service  /terms-conditions.html  301
+/terms-of-service.html  /terms-conditions.html  301
+
 # 404 Fallback
 /*      /404.html                               404

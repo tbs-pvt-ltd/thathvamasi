@@ -1,27 +1,19 @@
-/**
- * Thathvamasi HR Consultancy (THC) - CSV Export Utility
- */
-
 export function exportToCSV(filename, headers, rows) {
-  if (!rows || !rows.length) return false;
+  if (!rows?.length) return false;
 
-  const csvRows = [
-    headers.join(','),
-    ...rows.map(row => 
-      row.map(val => {
-        const str = String(val ?? '').replace(/"/g, '""');
-        return `"${str}"`;
-      }).join(',')
-    )
-  ];
+  const cell = (value) => {
+    let str = String(value ?? '');
+    // Stop spreadsheet apps treating visitor input as a formula.
+    if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
+    return `"${str.replace(/"/g, '""')}"`;
+  };
+  const csv = [headers, ...rows].map((row) => row.map(cell).join(',')).join('\n');
 
-  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8;' }));
   const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
-  document.body.appendChild(link);
+  link.href = url;
+  link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
   link.click();
-  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
   return true;
 }

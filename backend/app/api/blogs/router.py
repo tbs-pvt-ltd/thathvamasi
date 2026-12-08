@@ -1,28 +1,34 @@
 """
-Blogs API endpoints for Thathvamasi HR Consultancy
+Blogs API endpoints for Thathvamasi Business Solutions
 """
 
-from typing import Optional, List
+import logging
 import uuid
+from datetime import datetime, timezone
+from typing import Optional
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from app.core.database import get_db
+from app.core.security import check_admin_permissions
 from app.models.blog_model import Blog
 
 router = APIRouter(tags=["blogs"])
+logger = logging.getLogger(__name__)
+
+DEFAULT_IMAGE = "/images/web/studio.webp"
 
 
 class BlogCreate(BaseModel):
     title: str = Field(..., min_length=3, max_length=255)
-    category: Optional[str] = Field("Talent Acquisition", max_length=100)
-    author: Optional[str] = Field("THC Executive Desk", max_length=100)
+    category: Optional[str] = Field("Transformation", max_length=100)
+    author: Optional[str] = Field("Thathvamasi", max_length=100)
     read_time: Optional[str] = Field("4 min read", max_length=50)
     excerpt: str = Field(..., min_length=10)
     content: str = Field(..., min_length=10)
-    image: Optional[str] = Field("/images/team/thc_leadership.jpg")
+    image: Optional[str] = Field(DEFAULT_IMAGE, max_length=500)
 
 
 @router.get("/")
@@ -30,20 +36,12 @@ async def list_blogs(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    List HR market insights and thought leadership articles
+    List business insights and thought leadership articles
     """
     try:
-        stmt = select(Blog).order_by(desc(Blog.created_at)).limit(50)
+        stmt = select(Blog).where(Blog.is_published.is_(True)).order_by(desc(Blog.created_at)).limit(50)
         res = await db.execute(stmt)
         blogs = res.scalars().all()
-
-        if not blogs:
-            # Return seeded defaults if database has no articles yet
-            return {
-                "success": True,
-                "count": 0,
-                "data": []
-            }
 
         output = []
         for b in blogs:
@@ -57,7 +55,7 @@ async def list_blogs(
                 "categories": b.categories,
                 "readTime": f"{b.read_time_minutes or 4} min read",
                 "date": b.created_at.strftime("%b %d, %Y") if b.created_at else "",
-                "image": b.og_image_url or "/images/team/thc_leadership.jpg"
+                "image": b.og_image_url or DEFAULT_IMAGE
             })
 
         return {
@@ -65,33 +63,36 @@ async def list_blogs(
             "count": len(output),
             "data": output
         }
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to fetch blog posts")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch blog posts: {str(e)}"
+            detail="Failed to fetch blog posts"
         )
 
 
 @router.post("/")
 async def create_blog(
     data: BlogCreate,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    admin=Depends(check_admin_permissions)
 ):
     """
-    Create a new HR article from the Command Center
+    Create a new article from the admin console
     """
     try:
         slug = data.title.lower().replace(" ", "-").replace("/", "-")
-        slug = "".join(c for c in slug if c.isalnum() or c == "-") + f"-{str(uuid.uuid4())[:6]}"
+        slug = "".join(c for c in slug if c.isalnum() or c == "-")[:240] + f"-{str(uuid.uuid4())[:6]}"
 
         blog = Blog(
             title=data.title.strip(),
             slug=slug,
             excerpt=data.excerpt.strip(),
             content=data.content.strip(),
-            author_name=data.author.strip() if data.author else "THC Editorial Desk",
-            categories=[data.category] if data.category else ["Executive Search"],
+            author_name=data.author.strip() if data.author else "Thathvamasi",
+            categories=[data.category] if data.category else ["Transformation"],
             is_published=True,
+            published_at=datetime.now(timezone.utc),
             read_time_minutes=4,
             og_image_url=data.image
         )
@@ -110,9 +111,10 @@ async def create_blog(
                 "date": blog.created_at.strftime("%b %d, %Y") if blog.created_at else ""
             }
         }
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to publish article")
         await db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to publish article: {str(e)}"
+            detail="Failed to publish article"
         )

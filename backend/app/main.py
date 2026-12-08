@@ -1,5 +1,5 @@
 """
-Thathvamasi HR Consultancy - FastAPI Backend
+Thathvamasi Business Solutions - FastAPI Backend
 Main application file
 """
 
@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Import routes
-from app.api import candidates, clients, blogs, auth, upload, contact
+from app.api import blogs, auth, contact
 from app.core.config import settings
 from app.core.database import init_db, close_db
 from app.core.security import setup_security
@@ -34,7 +34,7 @@ async def lifespan(app: FastAPI):
     logger = logging.getLogger(__name__)
     
     # Startup
-    logger.info("[START] Starting Thathvamasi HR Consultancy Backend...")
+    logger.info("[START] Starting Thathvamasi Business Solutions Backend...")
     logger.info(f"[ENV] Environment: {settings.ENVIRONMENT}")
     logger.info(f"[DB] Database: {settings.POSTGRES_DB}@{settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}")
     
@@ -46,15 +46,10 @@ async def lifespan(app: FastAPI):
         logger.warning(f"[WARN] Database initialization deferred: {e}. FastAPI starting in resilient mode.", exc_info=False)
     
     # Create upload directories if they don't exist
-    os.makedirs("app/static/uploads/resumes", exist_ok=True)
-    os.makedirs("app/static/uploads/jds", exist_ok=True)
-    os.makedirs("app/static/uploads/blog_images", exist_ok=True)
-    logger.info("[DIR] Upload directories created")
-    
     yield
     
     # Shutdown
-    logger.info("[STOP] Shutting down Thathvamasi HR Consultancy Backend...")
+    logger.info("[STOP] Shutting down Thathvamasi Business Solutions Backend...")
     try:
         await close_db()
     except Exception:
@@ -62,11 +57,11 @@ async def lifespan(app: FastAPI):
 
 # Create FastAPI application
 app = FastAPI(
-    title="Thathvamasi HR Consultancy API",
-    description="Backend API for Thathvamasi HR Consultancy website",
+    title="Thathvamasi Business Solutions API",
+    description="Backend API for Thathvamasi Business Solutions website",
     version="1.0.0",
     contact={
-        "name": "Thathvamasi HR Consultancy",
+        "name": "Thathvamasi Business Solutions",
         "url": "https://thathvamasi.com",
         "email": "contact@thathvamasi.com",
     },
@@ -77,7 +72,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
-    allow_origin_regex=r"https?://.*(tbspltd\.com|thathvamasi\.com)(:\d+)?",
+    allow_origin_regex=r"https?://([a-z0-9-]+\.)*(tbspltd\.com|thathvamasi\.com)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -90,8 +85,9 @@ setup_security(app)
 app.add_middleware(ErrorHandlerMiddleware, debug=settings.ENVIRONMENT != "production")
 app.add_middleware(RequestValidationMiddleware)
 
-# Mount static files
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+# Only article images are public. Older uploads (resumes and the like) must not be downloadable.
+os.makedirs("app/static/uploads/blog_images", exist_ok=True)
+app.mount("/static/uploads/blog_images", StaticFiles(directory="app/static/uploads/blog_images"), name="blog_images")
 
 # Mount frontend production dist assets if built
 frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../frontend/dist"))
@@ -100,10 +96,7 @@ if os.path.exists(os.path.join(frontend_dist, "assets")):
 
 # Include API routers
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
-app.include_router(candidates.router, prefix="/api/candidates", tags=["Candidates"])
-app.include_router(clients.router, prefix="/api/clients", tags=["Clients"])
 app.include_router(blogs.router, prefix="/api/blogs", tags=["Blogs"])
-app.include_router(upload.router, prefix="/api/upload", tags=["Upload"])
 app.include_router(contact.router, prefix="/api/contact", tags=["Contact"])
 
 @app.get("/admin", include_in_schema=False)
@@ -132,7 +125,7 @@ async def root():
     Root endpoint - API status
     """
     return {
-        "message": "Welcome to Thathvamasi HR Consultancy API",
+        "message": "Welcome to Thathvamasi Business Solutions API",
         "version": "1.0.0",
         "status": "operational",
         "environment": settings.ENVIRONMENT,
@@ -155,8 +148,9 @@ async def health_check():
         async with engine.begin() as conn:
             from sqlalchemy import text
             await conn.execute(text("SELECT 1"))
-    except Exception as e:
-        db_status = f"connecting: {str(e)}"
+    except Exception:
+        logging.getLogger(__name__).warning("Health check could not reach the database", exc_info=True)
+        db_status = "unavailable"
     
     return {
         "status": "healthy",
