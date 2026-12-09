@@ -71,67 +71,11 @@ export const CLIENTS = [
     "h": 69
   },
   {
-    "name": "Maxbyte Technologies",
-    "logo": "/images/clients/maxbyte.webp",
-    "url": "https://maxbyte.co/",
-    "w": 157,
-    "h": 48
-  },
-  {
-    "name": "Flowline Pumps and Engineering",
-    "logo": "/images/clients/flowline-pumps.webp",
-    "url": "https://flowlinepumps.in/",
-    "w": 250,
-    "h": 31
-  },
-  {
-    "name": "Kairali Ayurvedic Products",
-    "logo": "/images/clients/kairali-ayurvedic.webp",
-    "url": "https://www.kairali.com/",
-    "w": 110,
-    "h": 69
-  },
-  {
     "name": "Phalgune Infotech",
     "logo": "/images/clients/phalgune-infotech.webp",
     "url": "https://phalgune.com/",
     "w": 87,
     "h": 87
-  },
-  {
-    "name": "Industrial Radiographic Inspection Co.",
-    "logo": "/images/clients/irico.webp",
-    "url": "https://iricondt.in/",
-    "w": 105,
-    "h": 72
-  },
-  {
-    "name": "The Everest Scales Co.",
-    "logo": "/images/clients/everest-scales.webp",
-    "url": "https://everestscales.com/",
-    "w": 114,
-    "h": 66
-  },
-  {
-    "name": "PotOut Solutions",
-    "logo": "/images/clients/potout-solutions.webp",
-    "url": "https://potoutsolutions.com/",
-    "w": 223,
-    "h": 34
-  },
-  {
-    "name": "KS Ortho Care",
-    "logo": "/images/clients/ks-ortho-care.webp",
-    "url": "https://ksorthocare.com/",
-    "w": 130,
-    "h": 58
-  },
-  {
-    "name": "Umayal Foods",
-    "logo": "/images/clients/umayal-foods.webp",
-    "url": "https://umayalfoods.com/",
-    "w": 125,
-    "h": 61
   },
   {
     "name": "AmmaChekku (Ultra Gold Food Products)",
