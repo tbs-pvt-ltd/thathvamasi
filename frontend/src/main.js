@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import { Api } from './lib/api.js';
 import { toast } from './lib/toast.js';
+import { COMPANY } from '../site/data/company.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -224,7 +225,7 @@ function contactForms() {
         // Keep what they typed and give another way to reach us.
         status.classList.add('error');
         const text = encodeURIComponent(`${data.detail || data.area}\n${data.name}\n${data.message}`);
-        status.innerHTML = `We could not send that just now. Please <a href="https://wa.me/918940018882?text=${text}" target="_blank" rel="noopener">send it on WhatsApp</a> or call +91 89400 18882.`;
+        status.innerHTML = `We could not send that just now. Please <a href="https://wa.me/${COMPANY.whatsapp}?text=${text}" target="_blank" rel="noopener">send it on WhatsApp</a> or call ${COMPANY.phone}.`;
       }
     });
   });

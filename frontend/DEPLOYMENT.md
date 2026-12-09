@@ -128,7 +128,7 @@ aws cloudfront create-invalidation --distribution-id YOUR_DIST_ID --paths "/*"
 | `VITE_SITE_URL` | Canonical URL of the platform | `https://thathvamasi.com` |
 | `VITE_API_ENDPOINT` | Base URL for FastAPI backend endpoints | `https://api.thathvamasi.com/api` (or `/api` if proxied) |
 | `VITE_GA_TRACKING_ID` | Google Analytics 4 Measurement ID | `G-THC2026PROD` |
-| `VITE_WHATSAPP_NUMBER`| Corporate WhatsApp contact number | `918940018882` |
+| `VITE_WHATSAPP_NUMBER`| Corporate WhatsApp contact number | `917010143762` |
 
 ---
 

@@ -46,7 +46,7 @@ async def contact_info():
     return {
         "company": "Thathvamasi Business Solutions",
         "headquarters": "D.No. 145, 2nd Floor, 5th Street, Gandipuram, Coimbatore - 641012, Tamil Nadu, India",
-        "phone": "+91 89400 18882",
+        "phone": "+91 70101 43762",
         "email": "info@thathvamasi.com",
         "working_hours": "Monday - Saturday: 9:00 AM - 6:30 PM IST"
     }
