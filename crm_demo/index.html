@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>OMS Practice CRM &amp; Billing — Product Walkthrough Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #101828;
+      --body: #475467;
+      --muted: #667085;
+      --accent: #1f5bff;
+      --accent-dark: #1746cc;
+      --accent-soft: #edf2ff;
+      --ok: #067647;
+      --ok-soft: #e7f6ee;
+      --line: #e4e7ec;
+      --line-strong: #d0d5dd;
+      --tint: #f7f8fa;
+      --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+      --sans: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+      --r: 12px;
+      --r-lg: 16px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px -16px rgba(16, 24, 40, .18);
+      --shadow-lg: 0 24px 48px -24px rgba(16, 24, 40, .25);
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #f4f7fd 0%, #ffffff 280px);
+      background-color: #ffffff;
+      color: var(--body);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    button, input { font-family: inherit; }
+    :focus-visible { outline: 3px solid #6c9df0; outline-offset: 2px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, .94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 10px 30px -24px rgba(16, 24, 40, .35);
+    }
+
+    .topbar-inner {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 20px;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 380px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      min-width: 0;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1.5px solid var(--line-strong);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: .84rem;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    .btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.copied {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .workspace {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .player-card,
+    .sidebar-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .video-stage {
+      position: relative;
+      background: #0b1117;
+      aspect-ratio: 1440 / 752;
+      width: 100%;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #0b1117;
+    }
+
+    video::cue {
+      background-color: rgba(16, 24, 40, .88);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: clamp(12px, 1.6vw, 16px);
+      line-height: 1.4;
+    }
+
+    .caption-strip {
+      padding: 14px 18px;
+      background: var(--tint);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .caption-strip.hidden {
+      display: none;
+    }
+
+    .caption-text {
+      font-size: .95rem;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.45;
+      min-width: 0;
+    }
+
+    .caption-action {
+      flex-shrink: 0;
+      font-size: .74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .player-controls {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+    }
+
+    .chapters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .chapter-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--tint);
+      color: var(--body);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: .8rem;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+    }
+
+    .chapter-btn:hover {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .chapter-btn.active {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px -8px rgba(31, 91, 255, .55);
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .speed-label {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .speed-btn {
+      padding: 6px 10px;
+      font-size: .78rem;
+      border-radius: 8px;
+    }
+
+    .sidebar-card {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 118px);
+    }
+
+    .sidebar-head {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+    }
+
+    .sidebar-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-title-row h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -.015em;
+    }
+
+    .cue-count {
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--tint);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: .88rem;
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+    }
+
+    .search-input::placeholder {
+      color: #98a2b3;
+    }
+
+    .search-input:focus {
+      outline: 0;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #dbe6ff;
+    }
+
+    .cue-list {
+      position: relative;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--tint);
+    }
+
+    .cue-item {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 11px 13px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color .16s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease);
+    }
+
+    .cue-item:hover {
+      border-color: #b7ccf0;
+      box-shadow: 0 4px 12px -8px rgba(16, 24, 40, .2);
+    }
+
+    .cue-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .cue-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .cue-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .75rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cue-tag {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--body);
+      background: var(--tint);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 7px;
+      max-width: 100%;
+    }
+
+    .cue-item.active .cue-tag {
+      background: #ffffff;
+      border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+      color: var(--accent-dark);
+    }
+
+    .cue-body {
+      font-size: .86rem;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+
+    .cue-empty {
+      margin: 12px 4px;
+      padding: 24px 16px;
+      text-align: center;
+      font-size: .88rem;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--r);
+    }
+
+    @media (max-width: 1040px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 18px 18px 32px;
+        gap: 18px;
+      }
+
+      .sidebar-card {
+        max-height: min(62vh, 520px);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        position: static;
+      }
+
+      .topbar-inner {
+        padding: 14px 16px;
+        gap: 12px;
+      }
+
+      .brand {
+        flex-basis: 100%;
+        gap: 8px 10px;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .caption-strip {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px 14px;
+        min-height: 0;
+      }
+
+      .caption-action {
+        white-space: normal;
+        line-height: 1.3;
+      }
+
+      .player-controls {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .workspace {
+        padding: 12px 12px 28px;
+        gap: 14px;
+      }
+
+      .player-card,
+      .sidebar-card {
+        border-radius: 14px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .actions .btn {
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: .8rem;
+      }
+
+      .chapters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .chapter-btn {
+        border-radius: 10px;
+        padding: 9px 10px;
+        min-height: 42px;
+        font-size: .78rem;
+        text-align: left;
+      }
+
+      .speed-group {
+        width: 100%;
+      }
+
+      .speed-label {
+        margin-right: 4px;
+      }
+
+      .speed-btn {
+        flex: 1 1 0;
+        min-height: 36px;
+        padding: 6px 8px;
+      }
+
+      .sidebar-card {
+        max-height: 440px;
+      }
+
+      .sidebar-head {
+        padding: 14px 14px 12px;
+      }
+
+      .search-input {
+        font-size: 16px;
+      }
+
+      .cue-list {
+        padding: 8px 10px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .actions,
+      .chapters {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="badge">OMS Walkthrough</span>
+        <div class="title-group">
+          <h1>Practice CRM &amp; Billing — End-to-End Demo</h1>
+          <p>Lead Capture &rarr; Follow-up &amp; Conversion &rarr; Client Onboarding &rarr; Proposals CRM (03:04)</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn active" id="toggleCaptionsBtn" aria-pressed="true">CC: On</button>
+        <a class="btn" href="./crm_walkthrough.vtt" download="crm_walkthrough.vtt">Download .vtt</a>
+        <a class="btn" href="./crm_walkthrough.srt" download="crm_walkthrough.srt">Download .srt</a>
+        <button type="button" class="btn primary" id="copyScriptBtn">Copy Transcript</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="player-card" aria-label="Product walkthrough video player">
+      <div class="video-stage">
+        <video id="demoVideo" controls playsinline preload="metadata">
+          <source src="./crm_demo.webm" type="video/webm">
+          <track id="walkthroughTrack" kind="subtitles" src="./crm_walkthrough.vtt" srclang="en" label="English Walkthrough" default>
+          Your browser does not support HTML5 WebM video playback.
+        </video>
+      </div>
+
+      <div class="caption-strip" id="captionStrip">
+        <div class="caption-text" id="liveCaptionText">Press Play to start the OMS Practice CRM walkthrough.</div>
+        <span class="caption-action" id="liveActionTag">00:00 &middot; Lead Sheet</span>
+      </div>
+
+      <div class="player-controls">
+        <div class="chapters" id="chaptersBar" role="group" aria-label="Walkthrough chapters">
+          <button type="button" class="chapter-btn active" data-time="0">1. Lead Capture (00:00)</button>
+          <button type="button" class="chapter-btn" data-time="46.3">2. Notes &amp; Stages (00:46)</button>
+          <button type="button" class="chapter-btn" data-time="84.9">3. Client Onboarding (01:25)</button>
+          <button type="button" class="chapter-btn" data-time="130.8">4. Proposals CRM (02:11)</button>
+        </div>
+
+        <div class="speed-group" role="group" aria-label="Playback speed">
+          <span class="speed-label">Speed:</span>
+          <button type="button" class="btn speed-btn" data-rate="0.75">0.75x</button>
+          <button type="button" class="btn speed-btn active" data-rate="1">1x</button>
+          <button type="button" class="btn speed-btn" data-rate="1.25">1.25x</button>
+          <button type="button" class="btn speed-btn" data-rate="1.5">1.5x</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar-card" aria-label="Interactive walkthrough transcript">
+      <div class="sidebar-head">
+        <div class="sidebar-title-row">
+          <h2>Interactive Walkthrough Transcript</h2>
+          <span class="cue-count" id="cueCountLabel">40 cues</span>
+        </div>
+        <input type="search" class="search-input" id="cueSearch" aria-label="Search walkthrough transcript" placeholder="Search actions, modules, or transcript text...">
+      </div>
+      <div class="cue-list" id="cueList"></div>
+    </aside>
+  </main>
+
+  <script>
+    const CUES = [
+      { start: 0.0, end: 3.7, action: "Lead Sheet Overview", text: "Welcome to the Practice CRM & Billing module in OMS. We begin on the Lead Sheet tracking active inquiries and conversions." },
+      { start: 3.7, end: 6.1, action: "Hover WhatsApp → Click + New lead", text: "Hovering WhatsApp previews the direct chat link. Let's click \"+ New lead\" to add a new client inquiry." },
+      { start: 6.2, end: 11.0, action: "Type Company Name: Krish", text: "That opens the New Lead Inquiry modal. First, under Client & Contact, I enter the company name \"Krish\"." },
+      { start: 11.0, end: 16.8, action: "Type Contact Person: Krishnan", text: "Next, I move over to the Contact Person field and type \"Krishnan\"." },
+      { start: 16.9, end: 21.7, action: "Type Phone / WhatsApp Number", text: "Now I fill in the client's phone and WhatsApp number for one-click follow-ups later." },
+      { start: 21.8, end: 24.8, action: "Select Department: Accounts", text: "Scrolling down to Department & Service Scope, I select \"Accounts\" as the practice department." },
+      { start: 24.9, end: 28.6, action: "Check Virtual CFO & Payroll Services", text: "The checklist expands automatically—I pick Virtual CFO & MIS Reporting along with Payroll Processing & Compliance." },
+      { start: 28.7, end: 32.1, action: "Review Stage Dropdown", text: "Scrolling to Source, Stage & Next Follow-up, I review the Stage selector, keeping it on \"New\"." },
+      { start: 32.2, end: 36.2, action: "Select WhatsApp Inbound", text: "Moving to Lead Source, I switch the channel from Referral to \"WhatsApp Inbound\"." },
+      { start: 36.3, end: 38.5, action: "Click Add Lead", text: "With the details ready, I click \"Add Lead\" to log Krish into the pipeline." },
+      { start: 38.6, end: 42.8, action: "Inspect New Lead → Click Edit", text: "Krish appears at the top of the Lead Sheet. I scroll through the summary card and click \"Edit\" to inspect it." },
+      { start: 42.9, end: 46.2, action: "Review Edit Lead Modal", text: "In Edit Lead, any contact detail or selected service can be adjusted anytime before closing back out." },
+      { start: 46.3, end: 51.5, action: "Type Discussion Note", text: "Inside the Discussion tab, I click the note box and start typing: \"Have to make a follow up\"." },
+      { start: 51.6, end: 59.5, action: "Compose Note Details", text: "Finishing the note here, ready to pair it with a follow-up date and outcome tag below." },
+      { start: 59.6, end: 62.6, action: "Pick 12 Dec Follow-up Date", text: "Using the date picker, I move the next follow-up to 12 Dec 2026 and tag the note as \"Connected\"." },
+      { start: 62.7, end: 67.8, action: "Save Note & Timeline Log", text: "Clicking \"Save note\" saves both the reminder date and note, logging them cleanly onto the timeline below." },
+      { start: 67.9, end: 75.5, action: "Scroll to Status Action Bar", text: "Scrolling back up to the lead status bar, we can advance the lead stage with a single click." },
+      { start: 75.6, end: 81.5, action: "Mark Contacted → View Activity Tab", text: "Clicking \"Contacted\" updates the badge at once, and the Activity tab keeps a full audit log of every status change and note." },
+      { start: 81.6, end: 84.8, action: "Switch Back to Discussion", text: "Returning to Discussion, once the prospect confirms, we're ready to convert the lead." },
+      { start: 84.9, end: 90.2, action: "Mark Converted → Yes, add client", text: "Clicking \"Converted\" triggers the Client Repository prompt so won leads flow straight into onboarding. I click \"Yes, add client\"." },
+      { start: 90.3, end: 93.5, action: "Onboard New Client Prefill", text: "Onboard New Client opens pre-filled with Krish's contact info and the requested services pinned at the bottom right." },
+      { start: 93.6, end: 101.5, action: "Enter Trade Name: Krish tech", text: "Moving to the Trade Name field, I enter \"Krish tech\" for the practice record." },
+      { start: 101.6, end: 107.8, action: "Enter Email: krish@gmail.com", text: "Next, I update the Primary Email address to \"krish@gmail.com\"." },
+      { start: 107.9, end: 110.8, action: "Select GST & Books of Accounts", text: "Over under Nature of Service, I check GST Registration and Books of Accounts for active delivery." },
+      { start: 110.9, end: 114.5, action: "Click Onboard client", text: "Clicking \"Onboard client\" creates client CLT-0001 and opens the new Client Profile view." },
+      { start: 114.6, end: 119.3, action: "Inspect Client Profile & Ledger", text: "Here you see active services, contact details, billing ledger, plus Edit Client and Assign Work actions." },
+      { start: 119.4, end: 123.2, action: "Client Directory View", text: "Closing the modal lands in the Client Directory with Krish active. Hovering the left sidebar highlights Leads Sheet navigation." },
+      { start: 123.3, end: 126.2, action: "Reopen Client Profile", text: "Clicking the client row reopens the Client Profile whenever the team needs a quick check or update." },
+      { start: 126.3, end: 130.7, action: "Hover Email → Open Leads Sheet", text: "Hovering \"Email clients\" prepares a quick email link for krish@gmail.com. Now let's head back to Leads Sheet in the sidebar." },
+      { start: 130.8, end: 134.2, action: "Verify In Client Repository Badge", text: "On the Lead Sheet, Krish now shows \"In client repository\" and the \"Create proposal\" button is ready to use." },
+      { start: 134.3, end: 138.5, action: "Click Create proposal", text: "Clicking \"Create proposal\" raises draft LEAD-LD-2026-003 and opens the Proposals CRM workspace." },
+      { start: 138.6, end: 143.8, action: "Expand Proposal Row PRS-0010", text: "Inside Proposals & Pipeline Tracking, I expand Krish's row (PRS-0010) to configure fee, stage, and follow-up details." },
+      { start: 143.9, end: 146.6, action: "Set Fee to ₹1,500", text: "Typing ₹1,500 into the Fee column updates the quote and immediately reflects ₹1,500 in the Open Pipeline metric." },
+      { start: 146.7, end: 149.5, action: "Change Status: Draft → Sent", text: "Opening the Status dropdown and selecting \"Sent\" moves the quote cleanly out of Draft." },
+      { start: 149.6, end: 158.5, action: "Studio & More Actions Menu", text: "Hovering the row controls reveals \"Open in Studio\" and the More Actions menu for notes, edits, client conversion, or versioning." },
+      { start: 158.6, end: 164.5, action: "+ New proposal → Existing client", text: "Clicking \"+ New proposal\" opens a fresh quote form—switching to \"Existing client\" lets us pick Krish (CLT-0001) directly." },
+      { start: 164.6, end: 170.1, action: "Preview Auto-Filled Proposal", text: "Client fields auto-populate along with an auto-numbered proposal ID, validity dates, and \"Create & open in Studio\", then I close out." },
+      { start: 170.2, end: 176.6, action: "Sync Check: Leads Sheet", text: "Jumping back to the Leads Sheet confirms all three inquiries are marked Converted with full activity tracking." },
+      { start: 176.7, end: 179.3, action: "Sync Check: Client Repository", text: "Switching to Client Repository shows our newly onboarded client synced with active GST and bookkeeping services." },
+      { start: 179.4, end: 184.8, action: "Sync Check: Proposals CRM", text: "Finally, in Proposals CRM, quotes and pipeline totals stay synced end-to-end across Leads, Clients, and Billing." }
+    ];
+
+    const video = document.getElementById("demoVideo");
+    const trackEl = document.getElementById("walkthroughTrack");
+    const cueListEl = document.getElementById("cueList");
+    const cueSearchEl = document.getElementById("cueSearch");
+    const cueCountLabel = document.getElementById("cueCountLabel");
+    const liveCaptionText = document.getElementById("liveCaptionText");
+    const liveActionTag = document.getElementById("liveActionTag");
+    const captionStrip = document.getElementById("captionStrip");
+    const toggleCaptionsBtn = document.getElementById("toggleCaptionsBtn");
+    const copyScriptBtn = document.getElementById("copyScriptBtn");
+    const chapterBtns = Array.from(document.querySelectorAll(".chapter-btn"));
+    const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
+
+    let captionsEnabled = true;
+    let activeIndex = -1;
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function fmtVttTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const ms = Math.round((sec - Math.floor(sec)) * 1000);
+      return `00:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(ms).padStart(3, "0")}`;
+    }
+
+    function buildVttText() {
+      return "WEBVTT\n\n" + CUES.map((c) => `${fmtVttTime(c.start)} --> ${fmtVttTime(c.end)}\n${c.text}`).join("\n\n") + "\n";
+    }
+
+    function initSubtitlesTrack() {
+      const applyMode = () => {
+        if (video.textTracks && video.textTracks[0]) {
+          video.textTracks[0].mode = captionsEnabled ? "showing" : "hidden";
+        }
+      };
+      if (window.location.protocol === "file:") {
+        const blob = new Blob([buildVttText()], { type: "text/vtt" });
+        trackEl.src = URL.createObjectURL(blob);
+      }
+      trackEl.addEventListener("load", applyMode);
+      trackEl.addEventListener("error", () => {
+        const blob = new Blob([buildVttText()], { type: "text/vtt" });
+        trackEl.src = URL.createObjectURL(blob);
+      }, { once: true });
+      applyMode();
+    }
+
+    function renderCueList(filter = "") {
+      const q = filter.trim().toLowerCase();
+      cueListEl.innerHTML = "";
+      let visible = 0;
+
+      CUES.forEach((cue, idx) => {
+        if (q && !cue.text.toLowerCase().includes(q) && !cue.action.toLowerCase().includes(q)) {
+          return;
+        }
+        visible += 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cue-item" + (idx === activeIndex ? " active" : "");
+        btn.dataset.index = String(idx);
+        btn.innerHTML = `
+          <div class="cue-meta">
+            <span class="cue-time">${fmtTime(cue.start)} &ndash; ${fmtTime(cue.end)}</span>
+            <span class="cue-tag">${esc(cue.action)}</span>
+          </div>
+          <div class="cue-body">${esc(cue.text)}</div>
+        `;
+        btn.addEventListener("click", () => {
+          video.currentTime = cue.start + 0.05;
+          video.play().catch(() => {});
+          syncUiToTime(cue.start + 0.05, false);
+        });
+        cueListEl.appendChild(btn);
+      });
+
+      if (visible === 0) {
+        const empty = document.createElement("div");
+        empty.className = "cue-empty";
+        empty.textContent = "No matching transcript cues found.";
+        cueListEl.appendChild(empty);
+      }
+
+      cueCountLabel.textContent = `${visible} of ${CUES.length} cues`;
+    }
+
+    function syncUiToTime(t, scrollSidebar = true) {
+      const idx = CUES.findIndex((c) => t >= c.start && t < c.end);
+      const found = idx !== -1 ? idx : (t >= CUES[CUES.length - 1].start ? CUES.length - 1 : 0);
+
+      if (found !== activeIndex) {
+        activeIndex = found;
+        const cue = CUES[found];
+        liveCaptionText.textContent = cue.text;
+        liveActionTag.textContent = `${fmtTime(cue.start)} · ${cue.action}`;
+
+        const items = cueListEl.querySelectorAll(".cue-item");
+        items.forEach((el) => {
+          const isCurrent = Number(el.dataset.index) === found;
+          el.classList.toggle("active", isCurrent);
+          if (isCurrent && scrollSidebar) {
+            const listRect = cueListEl.getBoundingClientRect();
+            const elRect = el.getBoundingClientRect();
+            if (elRect.top < listRect.top) {
+              cueListEl.scrollBy({ top: elRect.top - listRect.top - 10, behavior: "smooth" });
+            } else if (elRect.bottom > listRect.bottom) {
+              cueListEl.scrollBy({ top: elRect.bottom - listRect.bottom + 10, behavior: "smooth" });
+            }
+          }
+        });
+      }
+
+      let currentChapterIdx = 0;
+      chapterBtns.forEach((btn, i) => {
+        if (t >= Number(btn.dataset.time) - 0.1) currentChapterIdx = i;
+      });
+      chapterBtns.forEach((btn, i) => btn.classList.toggle("active", i === currentChapterIdx));
+    }
+
+    toggleCaptionsBtn.addEventListener("click", () => {
+      captionsEnabled = !captionsEnabled;
+      toggleCaptionsBtn.textContent = captionsEnabled ? "CC: On" : "CC: Off";
+      toggleCaptionsBtn.setAttribute("aria-pressed", String(captionsEnabled));
+      toggleCaptionsBtn.classList.toggle("active", captionsEnabled);
+      captionStrip.classList.toggle("hidden", !captionsEnabled);
+      if (video.textTracks && video.textTracks[0]) {
+        video.textTracks[0].mode = captionsEnabled ? "showing" : "hidden";
+      }
+    });
+
+    chapterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.dataset.time);
+        video.currentTime = target;
+        video.play().catch(() => {});
+        syncUiToTime(target, true);
+      });
+    });
+
+    speedBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rate = Number(btn.dataset.rate);
+        video.playbackRate = rate;
+        speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    cueSearchEl.addEventListener("input", () => renderCueList(cueSearchEl.value));
+
+    copyScriptBtn.addEventListener("click", async () => {
+      const plain = CUES.map((c) => `[${fmtTime(c.start)}] ${c.text}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(plain);
+        copyScriptBtn.textContent = "Copied!";
+        copyScriptBtn.classList.add("copied");
+        setTimeout(() => {
+          copyScriptBtn.textContent = "Copy Transcript";
+          copyScriptBtn.classList.remove("copied");
+        }, 1800);
+      } catch {
+        copyScriptBtn.textContent = "Clipboard blocked";
+      }
+    });
+
+    video.addEventListener("timeupdate", () => syncUiToTime(video.currentTime, true));
+    video.addEventListener("loadedmetadata", () => {
+      if (video.textTracks && video.textTracks[0]) {
+        video.textTracks[0].mode = captionsEnabled ? "showing" : "hidden";
+      }
+      syncUiToTime(0, false);
+    });
+
+    initSubtitlesTrack();
+    renderCueList();
+    syncUiToTime(0, false);
+  </script>
+</body>
+</html>

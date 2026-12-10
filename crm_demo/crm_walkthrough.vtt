@@ -1,0 +1,161 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.700
+Welcome to the Practice CRM & Billing module in OMS.
+We begin on the Lead Sheet tracking active inquiries and conversions.
+
+00:00:03.700 --> 00:00:06.100
+Hovering WhatsApp previews the direct chat link.
+Let's click "+ New lead" to add a new client inquiry.
+
+00:00:06.200 --> 00:00:11.000
+That opens the New Lead Inquiry modal.
+First, under Client & Contact, I enter the company name "Krish".
+
+00:00:11.000 --> 00:00:16.800
+Next, I move over to the Contact Person field
+and type "Krishnan".
+
+00:00:16.900 --> 00:00:21.700
+Now I fill in the client's phone and WhatsApp number
+for one-click follow-ups later.
+
+00:00:21.800 --> 00:00:24.800
+Scrolling down to Department & Service Scope,
+I select "Accounts" as the practice department.
+
+00:00:24.900 --> 00:00:28.600
+The checklist expands automatically—I pick Virtual CFO & MIS Reporting
+along with Payroll Processing & Compliance.
+
+00:00:28.700 --> 00:00:32.100
+Scrolling to Source, Stage & Next Follow-up,
+I review the Stage selector, keeping it on "New".
+
+00:00:32.200 --> 00:00:36.200
+Moving to Lead Source, I switch the channel
+from Referral to "WhatsApp Inbound".
+
+00:00:36.300 --> 00:00:38.500
+With the details ready, I click "Add Lead"
+to log Krish into the pipeline.
+
+00:00:38.600 --> 00:00:42.800
+Krish appears at the top of the Lead Sheet.
+I scroll through the summary card and click "Edit" to inspect it.
+
+00:00:42.900 --> 00:00:46.200
+In Edit Lead, any contact detail or selected service
+can be adjusted anytime before closing back out.
+
+00:00:46.300 --> 00:00:51.500
+Inside the Discussion tab, I click the note box
+and start typing: "Have to make a follow up".
+
+00:00:51.600 --> 00:00:59.500
+Finishing the note here, ready to pair it
+with a follow-up date and outcome tag below.
+
+00:00:59.600 --> 00:01:02.600
+Using the date picker, I move the next follow-up
+to 12 Dec 2026 and tag the note as "Connected".
+
+00:01:02.700 --> 00:01:07.800
+Clicking "Save note" saves both the reminder date and note,
+logging them cleanly onto the timeline below.
+
+00:01:07.900 --> 00:01:15.500
+Scrolling back up to the lead status bar,
+we can advance the lead stage with a single click.
+
+00:01:15.600 --> 00:01:21.500
+Clicking "Contacted" updates the badge at once, and the Activity tab
+keeps a full audit log of every status change and note.
+
+00:01:21.600 --> 00:01:24.800
+Returning to Discussion, once the prospect confirms,
+we're ready to convert the lead.
+
+00:01:24.900 --> 00:01:30.200
+Clicking "Converted" triggers the Client Repository prompt
+so won leads flow straight into onboarding. I click "Yes, add client".
+
+00:01:30.300 --> 00:01:33.500
+Onboard New Client opens pre-filled with Krish's contact info
+and the requested services pinned at the bottom right.
+
+00:01:33.600 --> 00:01:41.500
+Moving to the Trade Name field,
+I enter "Krish tech" for the practice record.
+
+00:01:41.600 --> 00:01:47.800
+Next, I update the Primary Email address
+to "krish@gmail.com".
+
+00:01:47.900 --> 00:01:50.800
+Over under Nature of Service, I check GST Registration
+and Books of Accounts for active delivery.
+
+00:01:50.900 --> 00:01:54.500
+Clicking "Onboard client" creates client CLT-0001
+and opens the new Client Profile view.
+
+00:01:54.600 --> 00:01:59.300
+Here you see active services, contact details, billing ledger,
+plus Edit Client and Assign Work actions.
+
+00:01:59.400 --> 00:02:03.200
+Closing the modal lands in the Client Directory with Krish active.
+Hovering the left sidebar highlights Leads Sheet navigation.
+
+00:02:03.300 --> 00:02:06.200
+Clicking the client row reopens the Client Profile
+whenever the team needs a quick check or update.
+
+00:02:06.300 --> 00:02:10.700
+Hovering "Email clients" prepares a quick email link for krish@gmail.com.
+Now let's head back to Leads Sheet in the sidebar.
+
+00:02:10.800 --> 00:02:14.200
+On the Lead Sheet, Krish now shows "In client repository"
+and the "Create proposal" button is ready to use.
+
+00:02:14.300 --> 00:02:18.500
+Clicking "Create proposal" raises draft LEAD-LD-2026-003
+and opens the Proposals CRM workspace.
+
+00:02:18.600 --> 00:02:23.800
+Inside Proposals & Pipeline Tracking, I expand Krish's row
+(PRS-0010) to configure fee, stage, and follow-up details.
+
+00:02:23.900 --> 00:02:26.600
+Typing ₹1,500 into the Fee column updates the quote
+and immediately reflects ₹1,500 in the Open Pipeline metric.
+
+00:02:26.700 --> 00:02:29.500
+Opening the Status dropdown and selecting "Sent"
+moves the quote cleanly out of Draft.
+
+00:02:29.600 --> 00:02:38.500
+Hovering the row controls reveals "Open in Studio" and the More Actions
+menu for notes, edits, client conversion, or versioning.
+
+00:02:38.600 --> 00:02:44.500
+Clicking "+ New proposal" opens a fresh quote form—switching to
+"Existing client" lets us pick Krish (CLT-0001) directly.
+
+00:02:44.600 --> 00:02:50.100
+Client fields auto-populate along with an auto-numbered proposal ID,
+validity dates, and "Create & open in Studio", then I close out.
+
+00:02:50.200 --> 00:02:56.600
+Jumping back to the Leads Sheet confirms all three inquiries
+are marked Converted with full activity tracking.
+
+00:02:56.700 --> 00:02:59.300
+Switching to Client Repository shows our newly onboarded client
+synced with active GST and bookkeeping services.
+
+00:02:59.400 --> 00:03:04.800
+Finally, in Proposals CRM, quotes and pipeline totals stay synced
+end-to-end across Leads, Clients, and Billing.
