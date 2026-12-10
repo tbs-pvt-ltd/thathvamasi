@@ -36,24 +36,35 @@ export const Api = {
 
   submitCareerApplication: (formData) => request('/contact/career-apply', { method: 'POST', body: formData }),
 
-  async downloadResume(resumeRef, filename = 'resume.pdf') {
+  async fetchResumeBlob(resumeRef, filename = 'resume.pdf') {
+    const isExternal = resumeRef.startsWith('http');
     const path = resumeRef.startsWith('/api/') ? resumeRef.slice(4) : resumeRef;
-    const url = resumeRef.startsWith('http') ? resumeRef : `${API_BASE}${path}`;
+    const url = isExternal ? resumeRef : `${API_BASE}${path}`;
     const token = localStorage.getItem(TOKEN) || sessionStorage.getItem(TOKEN);
     try {
-      const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-      if (!res.ok) return false;
-      const blob = await res.blob();
-      const href = URL.createObjectURL(blob);
-      const a = Object.assign(document.createElement('a'), { href, download: filename });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(href);
-      return true;
+      const res = await fetch(url, { headers: !isExternal && token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) return null;
+      const raw = await res.blob();
+      const isPdf = filename.toLowerCase().endsWith('.pdf') || resumeRef.toLowerCase().split('?')[0].endsWith('.pdf');
+      if (isPdf && (!raw.type || raw.type === 'application/octet-stream')) {
+        return new Blob([raw], { type: 'application/pdf' });
+      }
+      return raw;
     } catch {
-      return false;
+      return null;
     }
+  },
+
+  async downloadResume(resumeRef, filename = 'resume.pdf', cachedBlob = null) {
+    const blob = cachedBlob || await this.fetchResumeBlob(resumeRef, filename);
+    if (!blob) return false;
+    const href = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    return true;
   },
 
   async getEnquiries() {

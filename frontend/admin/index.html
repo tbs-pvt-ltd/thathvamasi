@@ -93,14 +93,28 @@
   </div>
 
   <dialog id="detail">
-    <h2 id="detailName"></h2>
-    <dl id="detailList"></dl>
-    <p id="detailMessage"></p>
-    <div class="dialog-actions">
-      <button type="button" class="button" id="downloadResume" hidden>Download resume</button>
-      <a class="button primary" id="replyEmail">Reply by email</a>
-      <a class="button" id="replyWhatsApp" target="_blank" rel="noopener">WhatsApp</a>
-      <button type="button" class="button" id="closeDetail">Close</button>
+    <div class="detail-grid">
+      <div class="detail-info">
+        <h2 id="detailName"></h2>
+        <dl id="detailList"></dl>
+        <p id="detailMessage"></p>
+        <div class="dialog-actions">
+          <button type="button" class="button" id="downloadResume" hidden>Download resume</button>
+          <a class="button primary" id="replyEmail">Reply by email</a>
+          <a class="button" id="replyWhatsApp" target="_blank" rel="noopener">WhatsApp</a>
+          <button type="button" class="button" id="closeDetail">Close</button>
+        </div>
+      </div>
+      <section class="doc-preview" id="docPreview" aria-label="Resume preview" hidden>
+        <div class="doc-head">
+          <div class="doc-meta">
+            <span class="tag" id="docKind">DOC</span>
+            <strong id="docFileName">Resume</strong>
+          </div>
+          <a class="button small" id="docOpenTab" target="_blank" rel="noopener" hidden>Open in new tab</a>
+        </div>
+        <div class="doc-stage" id="docStage"></div>
+      </section>
     </div>
   </dialog>
 

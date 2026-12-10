@@ -7,6 +7,9 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
 let enquiries = [];
+let activePreviewToken = 0;
+let activePreviewUrl = null;
+let activePreviewBlob = null;
 
 /** Builds an element. Visitor-supplied strings only ever become text nodes. */
 const el = (tag, props = {}, ...children) => {
@@ -14,6 +17,139 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children);
   return node;
 };
+
+function clearPreview() {
+  activePreviewToken += 1;
+  if (activePreviewUrl) {
+    URL.revokeObjectURL(activePreviewUrl);
+    activePreviewUrl = null;
+  }
+  activePreviewBlob = null;
+  $('#docStage').replaceChildren();
+  const openTab = $('#docOpenTab');
+  openTab.hidden = true;
+  openTab.removeAttribute('href');
+}
+
+async function extractDocxParagraphs(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  let eocd = -1;
+  const minOffset = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minOffset; i -= 1) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error('Invalid DOCX archive');
+
+  const totalEntries = view.getUint16(eocd + 10, true);
+  let offset = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder();
+  let xmlText = null;
+
+  for (let i = 0; i < totalEntries && offset + 46 <= bytes.length; i += 1) {
+    if (view.getUint32(offset, true) !== 0x02014b50) break;
+    const method = view.getUint16(offset + 10, true);
+    const compSize = view.getUint32(offset + 20, true);
+    const nameLen = view.getUint16(offset + 28, true);
+    const extraLen = view.getUint16(offset + 30, true);
+    const commentLen = view.getUint16(offset + 32, true);
+    const localOffset = view.getUint32(offset + 42, true);
+    const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
+    offset += 46 + nameLen + extraLen + commentLen;
+
+    if (name === 'word/document.xml') {
+      if (view.getUint32(localOffset, true) !== 0x04034b50) break;
+      const lNameLen = view.getUint16(localOffset + 26, true);
+      const lExtraLen = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      const payload = bytes.subarray(dataStart, dataStart + compSize);
+      if (method === 0) {
+        xmlText = decoder.decode(payload);
+      } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const stream = new Blob([payload]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        xmlText = await new Response(stream).text();
+      }
+      break;
+    }
+  }
+
+  if (!xmlText) throw new Error('Missing document content');
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  const paragraphs = [...doc.getElementsByTagNameNS('*', 'p')];
+  return paragraphs.map((p) => {
+    const pStyleEl = p.getElementsByTagNameNS('*', 'pStyle')[0];
+    const pStyle = pStyleEl?.getAttributeNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'val') || pStyleEl?.getAttribute('w:val') || '';
+    const parts = [];
+    const walk = (node) => {
+      const local = node.localName;
+      if (local === 't') parts.push(node.textContent || '');
+      else if (local === 'tab') parts.push('\t');
+      else if (local === 'br' || local === 'cr') parts.push('\n');
+      for (const child of node.children || []) walk(child);
+    };
+    walk(p);
+    return { heading: /heading|title/i.test(pStyle), text: parts.join('').trim() };
+  }).filter((item) => item.text);
+}
+
+async function loadResumePreview(resumeRef, filename) {
+  const token = ++activePreviewToken;
+  const stage = $('#docStage');
+  const openTab = $('#docOpenTab');
+  const ext = (filename.split('.').pop() || '').toLowerCase();
+
+  $('#docKind').textContent = (ext || 'FILE').toUpperCase();
+  $('#docFileName').textContent = filename;
+  $('#docFileName').title = filename;
+
+  if (ext === 'doc') {
+    stage.replaceChildren(el('p', { className: 'doc-state', textContent: 'Inline preview is available for PDF and DOCX files. Click "Download resume" to view this .doc file.' }));
+    return;
+  }
+
+  stage.replaceChildren(el('p', { className: 'doc-state', textContent: 'Loading document preview...' }));
+  const blob = await Api.fetchResumeBlob(resumeRef, filename);
+  if (token !== activePreviewToken) return;
+
+  if (!blob) {
+    stage.replaceChildren(el('p', { className: 'doc-state', textContent: 'Could not load document preview. Use "Download resume" to open the file.' }));
+    return;
+  }
+  activePreviewBlob = blob;
+
+  if (ext === 'pdf' || blob.type === 'application/pdf') {
+    activePreviewUrl = URL.createObjectURL(blob);
+    openTab.href = activePreviewUrl;
+    openTab.hidden = false;
+    stage.replaceChildren(el('iframe', { className: 'doc-frame', src: activePreviewUrl, title: `Preview of ${filename}` }));
+    return;
+  }
+
+  if (['png', 'jpg', 'jpeg', 'webp'].includes(ext) || blob.type.startsWith('image/')) {
+    activePreviewUrl = URL.createObjectURL(blob);
+    openTab.href = activePreviewUrl;
+    openTab.hidden = false;
+    stage.replaceChildren(el('img', { className: 'doc-img', src: activePreviewUrl, alt: filename }));
+    return;
+  }
+
+  if (ext === 'docx') {
+    try {
+      const blocks = await extractDocxParagraphs(await blob.arrayBuffer());
+      if (token !== activePreviewToken) return;
+      const nodes = blocks.length
+        ? blocks.map((b) => el(b.heading ? 'h3' : 'p', { textContent: b.text }))
+        : [el('p', { textContent: 'This DOCX file has no readable text paragraphs.' })];
+      stage.replaceChildren(el('article', { className: 'doc-paper' }, ...nodes));
+    } catch {
+      if (token !== activePreviewToken) return;
+      stage.replaceChildren(el('p', { className: 'doc-state', textContent: 'Could not render DOCX preview inline. Click "Download resume" to open the file.' }));
+    }
+    return;
+  }
+
+  stage.replaceChildren(el('p', { className: 'doc-state', textContent: 'Inline preview is unavailable for this file type. Click "Download resume" to open it.' }));
+}
 
 const areaOf = (e) => (e.subject || 'Other').split(':')[0].trim();
 
@@ -38,23 +174,33 @@ function openDetail(e) {
   wa.hidden = digits.length < 10;
   wa.href = `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
 
+  clearPreview();
   const resumeMatch = String(e.message || '').match(/^Resume Download:\s*(\S+)/m);
   const fileMatch = String(e.message || '').match(/^Resume File:\s*(.+)$/m);
   const dlBtn = $('#downloadResume');
+  const previewBox = $('#docPreview');
+  const dialog = $('#detail');
+
   if (resumeMatch) {
+    const filename = (fileMatch?.[1] || resumeMatch[1].split('/').pop() || 'resume.pdf').trim();
     dlBtn.hidden = false;
     dlBtn.onclick = async () => {
       dlBtn.disabled = true;
-      const ok = await Api.downloadResume(resumeMatch[1], (fileMatch?.[1] || 'resume.pdf').trim());
+      const ok = await Api.downloadResume(resumeMatch[1], filename, activePreviewBlob);
       dlBtn.disabled = false;
       if (!ok) toast('Could not download resume', 'error');
     };
+    previewBox.hidden = false;
+    dialog.classList.add('has-doc');
+    loadResumePreview(resumeMatch[1], filename);
   } else {
     dlBtn.hidden = true;
     dlBtn.onclick = null;
+    previewBox.hidden = true;
+    dialog.classList.remove('has-doc');
   }
 
-  $('#detail').showModal();
+  dialog.showModal();
 }
 
 function filtered() {
@@ -138,6 +284,7 @@ $('#areaFilter').addEventListener('change', renderTable);
 $('#refreshBtn').addEventListener('click', load);
 $('#retryBtn').addEventListener('click', load);
 $('#closeDetail').addEventListener('click', () => $('#detail').close());
+$('#detail').addEventListener('close', clearPreview);
 $('#showPassword').addEventListener('change', (e) => {
   $('#loginForm').elements.password.type = e.target.checked ? 'text' : 'password';
 });
