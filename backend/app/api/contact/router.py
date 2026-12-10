@@ -3,16 +3,22 @@ Contact API endpoints for Thathvamasi Business Solutions
 """
 
 import logging
+import os
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel, EmailStr, Field
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, EmailStr, Field, TypeAdapter, ValidationError as PydanticValidationError
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from app.core.database import get_db
 from app.models.contact_model import ContactEnquiry
 from app.core.security import check_admin_permissions, limiter
+from app.services.file_upload_service import file_upload_service
+
+_EMAIL_ADAPTER = TypeAdapter(EmailStr)
+_RESUMES_DIR = os.path.realpath("app/static/uploads/resumes")
 
 router = APIRouter(tags=["contact"])
 logger = logging.getLogger(__name__)
@@ -133,3 +139,121 @@ async def list_enquiries(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to retrieve enquiries"
         )
+
+
+@router.post("/career-apply")
+@limiter.limit("10/minute")
+async def submit_career_application(
+    request: Request,
+    name: str = Form(..., min_length=2, max_length=255),
+    email: str = Form(..., max_length=255),
+    mobile: str = Form(..., min_length=8, max_length=50),
+    college: str = Form(..., min_length=2, max_length=255),
+    stream: str = Form(..., min_length=2, max_length=150),
+    year: str = Form(..., min_length=1, max_length=80),
+    github: str = Form(..., min_length=4, max_length=500),
+    projects: Optional[str] = Form(None, max_length=4000),
+    skills: Optional[str] = Form(None, max_length=500),
+    onsite_confirmed: Optional[str] = Form("Yes", max_length=50),
+    role_ref: str = Form("TBS-ENG-JFS-2026", max_length=80),
+    role_title: str = Form("Software Development Engineer (Junior Full-Stack Developer)", max_length=180),
+    resume: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Accept a campus/career job application with resume upload and store it for admin review.
+    """
+    try:
+        clean_email = str(_EMAIL_ADAPTER.validate_python(email.strip())).lower()
+    except PydanticValidationError:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Please enter a valid email address."
+        )
+
+    if not resume or not resume.filename:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please attach your resume (PDF, DOC, or DOCX)."
+        )
+
+    try:
+        upload_res = await file_upload_service.upload_resume(
+            file=resume,
+            candidate_name=name.strip(),
+            metadata={"role_ref": role_ref.strip(), "email": clean_email},
+        )
+        resume_ref = (
+            upload_res.get("url")
+            if upload_res.get("storage_type") == "cloudinary"
+            else f"/api/contact/resumes/{upload_res['saved_filename']}"
+        )
+
+        lines = [
+            f"Role: {role_title.strip()} ({role_ref.strip()})",
+            f"College / Placement Cell: {college.strip()}",
+            f"Stream & Year: {stream.strip()} — {year.strip()}",
+            f"GitHub Profile: {github.strip()}",
+        ]
+        if skills and skills.strip():
+            lines.append(f"Key Skills: {skills.strip()}")
+        lines.extend([
+            f"Coimbatore On-Site (Mon–Sat): {onsite_confirmed or 'Yes'}",
+            f"Resume File: {upload_res.get('original_filename') or resume.filename}",
+            f"Resume Download: {resume_ref}",
+        ])
+        if projects and projects.strip():
+            lines.extend(["", "Live Project Links & Summary:", projects.strip()])
+
+        subject = f"Careers: {role_title.strip()} ({role_ref.strip()})"[:255]
+        new_enquiry = ContactEnquiry(
+            name=name.strip(),
+            email=clean_email,
+            mobile=mobile.strip(),
+            subject=subject,
+            message="\n".join(lines),
+            status="new",
+        )
+        db.add(new_enquiry)
+        await db.commit()
+        await db.refresh(new_enquiry)
+
+        return {
+            "success": True,
+            "message": "Application received successfully. Our team will review your application.",
+            "data": {
+                "id": str(new_enquiry.id),
+                "name": new_enquiry.name,
+                "email": new_enquiry.email,
+                "subject": new_enquiry.subject,
+                "resume_url": resume_ref,
+                "created_at": new_enquiry.created_at.isoformat(),
+            },
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to submit career application")
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to submit application"
+        )
+
+
+@router.get("/resumes/{filename}")
+async def download_career_resume(
+    filename: str,
+    admin=Depends(check_admin_permissions),
+):
+    """
+    Download an uploaded applicant resume (admin-authenticated only).
+    """
+    safe_name = os.path.basename(filename)
+    target = os.path.realpath(os.path.join(_RESUMES_DIR, safe_name))
+    if not safe_name or os.path.commonpath([_RESUMES_DIR, target]) != _RESUMES_DIR or not os.path.isfile(target):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume file not found"
+        )
+    return FileResponse(target, filename=safe_name)

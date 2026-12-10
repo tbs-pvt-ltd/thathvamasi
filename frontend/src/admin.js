@@ -37,6 +37,23 @@ function openDetail(e) {
   const wa = $('#replyWhatsApp');
   wa.hidden = digits.length < 10;
   wa.href = `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
+
+  const resumeMatch = String(e.message || '').match(/^Resume Download:\s*(\S+)/m);
+  const fileMatch = String(e.message || '').match(/^Resume File:\s*(.+)$/m);
+  const dlBtn = $('#downloadResume');
+  if (resumeMatch) {
+    dlBtn.hidden = false;
+    dlBtn.onclick = async () => {
+      dlBtn.disabled = true;
+      const ok = await Api.downloadResume(resumeMatch[1], (fileMatch?.[1] || 'resume.pdf').trim());
+      dlBtn.disabled = false;
+      if (!ok) toast('Could not download resume', 'error');
+    };
+  } else {
+    dlBtn.hidden = true;
+    dlBtn.onclick = null;
+  }
+
   $('#detail').showModal();
 }
 

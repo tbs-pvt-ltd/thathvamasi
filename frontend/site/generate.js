@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { COMPANY } from './data/company.js';
 import { PILLARS, itemHref, pillarHref } from './data/catalog.js';
 import { INDUSTRIES, INSIGHTS } from './data/content.js';
+import { CAREER_ROLES } from './data/careers.js';
 import { layout } from './templates/layout.js';
 import * as pages from './templates/pages.js';
 import { privacyPage, termsPage } from './templates/legal.js';
@@ -23,6 +24,7 @@ function routes() {
       body: pages.home()
     },
     { path: '/about.html', active: 'about', title: brand('About Us'), description: 'One business solution provider for technology, marketing, finance and products.', body: pages.aboutPage() },
+    { path: '/careers.html', active: 'careers', title: brand('Careers & Campus Recruitment'), description: 'Join Thathvamasi Business Solutions in Coimbatore: Full-time Software Development Engineer (Junior Full-Stack Developer) campus recruitment.', body: pages.careersPage() },
     { path: '/contact.html', active: 'contact', title: brand('Contact'), description: `Talk to us: ${COMPANY.phone}, ${COMPANY.addressShort}.`, body: pages.contactPage() },
     { path: '/insights.html', active: 'insights', title: brand('Insights'), description: 'Practical notes on transformation, finance and growth.', body: pages.insightsPage() },
     { path: '/industries/index.html', active: 'industries', title: brand('Industries'), description: 'Business transformation shaped to your sector.', body: pages.industriesPage() },
@@ -42,6 +44,9 @@ function routes() {
   }
   for (const a of INSIGHTS) {
     list.push({ path: `/insights/${a.slug}.html`, active: 'insights', title: brand(a.title), description: a.excerpt, body: pages.articlePage(a) });
+  }
+  for (const r of CAREER_ROLES) {
+    list.push({ path: `/careers/${r.slug}.html`, active: 'careers', title: brand(`${r.title} — ${r.subtitle}`), description: r.summary, body: pages.careerDetailPage(r) });
   }
   return list;
 }

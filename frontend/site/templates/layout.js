@@ -101,6 +101,7 @@ function footer() {
     <div class="footer-bottom">
       <span>&copy; ${COMPANY.year} ${COMPANY.legalName}. All rights reserved.</span>
       <nav aria-label="Legal">
+        <a href="/careers.html">Careers</a>
         <a href="/industries/">Industries</a>
         <a href="/privacy-policy.html">Privacy</a>
         <a href="/terms-conditions.html">Terms</a>

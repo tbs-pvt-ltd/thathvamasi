@@ -12,12 +12,17 @@ const USER = 'thc_admin_user';
 
 async function request(path, { method = 'GET', body, auth = false } = {}) {
   const headers = {};
-  if (body) headers['Content-Type'] = 'application/json';
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body && !isFormData) headers['Content-Type'] = 'application/json';
   const token = localStorage.getItem(TOKEN) || sessionStorage.getItem(TOKEN);
   if (auth && token) headers.Authorization = `Bearer ${token}`;
 
   try {
-    const res = await fetch(`${API_BASE}${path}`, { method, headers, body: body && JSON.stringify(body) });
+    const res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: body ? (isFormData ? body : JSON.stringify(body)) : undefined
+    });
     const data = await res.json().catch(() => null);
     // A static host can answer /api with an HTML page and status 200, so require JSON.
     return { ok: res.ok && data !== null, status: res.status, data };
@@ -28,6 +33,28 @@ async function request(path, { method = 'GET', body, auth = false } = {}) {
 
 export const Api = {
   submitEnquiry: (enquiry) => request('/contact/enquiry', { method: 'POST', body: enquiry }),
+
+  submitCareerApplication: (formData) => request('/contact/career-apply', { method: 'POST', body: formData }),
+
+  async downloadResume(resumeRef, filename = 'resume.pdf') {
+    const path = resumeRef.startsWith('/api/') ? resumeRef.slice(4) : resumeRef;
+    const url = resumeRef.startsWith('http') ? resumeRef : `${API_BASE}${path}`;
+    const token = localStorage.getItem(TOKEN) || sessionStorage.getItem(TOKEN);
+    try {
+      const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) return false;
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href, download: filename });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(href);
+      return true;
+    } catch {
+      return false;
+    }
+  },
 
   async getEnquiries() {
     const res = await request('/contact/enquiries', { auth: true });
