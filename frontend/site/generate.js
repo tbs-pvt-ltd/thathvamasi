@@ -24,7 +24,7 @@ function routes() {
       body: pages.home()
     },
     { path: '/about.html', active: 'about', title: brand('About Us'), description: 'One business solution provider for technology, marketing, finance and products.', body: pages.aboutPage() },
-    { path: '/careers.html', active: 'careers', title: brand('Careers & Campus Recruitment'), description: 'Join Thathvamasi Business Solutions in Coimbatore: Full-time Software Development Engineer (Junior Full-Stack Developer) campus recruitment.', body: pages.careersPage() },
+    { path: '/careers.html', active: 'careers', title: brand('Careers'), description: 'Join Thathvamasi Business Solutions in Coimbatore: full-time openings across Software Engineering, Sales & Marketing, and HR Consultancy.', body: pages.careersPage() },
     { path: '/contact.html', active: 'contact', title: brand('Contact'), description: `Talk to us: ${COMPANY.phone}, ${COMPANY.addressShort}.`, body: pages.contactPage() },
     { path: '/insights.html', active: 'insights', title: brand('Insights'), description: 'Practical notes on transformation, finance and growth.', body: pages.insightsPage() },
     { path: '/industries/index.html', active: 'industries', title: brand('Industries'), description: 'Business transformation shaped to your sector.', body: pages.industriesPage() },

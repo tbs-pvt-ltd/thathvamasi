@@ -273,14 +273,15 @@ const talk = () => `
   </section>`;
 
 function contactList() {
+  const primaryEmail = COMPANY.emails[0];
   return `
   <div class="reach">
     <div class="reach-btns">
       <a class="reach-btn" href="${COMPANY.phoneHref}">${icon('call', 17)} Call now</a>
-      <a class="reach-btn" href="mailto:${COMPANY.emails[0]}">${icon('mail', 17)} Mail us</a>
+      ${primaryEmail ? `<a class="reach-btn" href="mailto:${primaryEmail}">${icon('mail', 17)} Mail us</a>` : ''}
       <a class="reach-btn" href="${wa('Hello Thathvamasi, I would like to discuss my business.')}" target="_blank" rel="noopener">${icon('chat', 17)} WhatsApp</a>
     </div>
-    <p class="reach-main"><a href="${COMPANY.phoneHref}">${COMPANY.phone}</a><span>/</span><a href="mailto:${COMPANY.emails[0]}">${COMPANY.emails[0]}</a></p>
+    <p class="reach-main"><a href="${COMPANY.phoneHref}">${COMPANY.phone}</a>${primaryEmail ? `<span>/</span><a href="mailto:${primaryEmail}">${primaryEmail}</a>` : ''}</p>
     <p class="reach-meta">${COMPANY.address}<br>${COMPANY.hours}</p>
   </div>`;
 }
@@ -513,19 +514,19 @@ export function careersPage() {
     photo: 'studio',
     actions: `
       <div class="actions">
-        <a class="btn btn-primary" href="#openings">View Open Position ${icon('arrow', 17)}</a>
+        <a class="btn btn-primary" href="#openings">View Open Positions ${icon('arrow', 17)}</a>
       </div>`
   })}
 
   <section class="section" id="openings">
     <div class="wrap">
-      ${sectionHead('Open positions', 'Current opening in <em>Coimbatore</em>', 'Click the role below to inspect the full job description, required skills and submit your application.')}
+      ${sectionHead('Open positions', 'Current openings in <em>Coimbatore</em>', 'Select a role below to inspect the full job description, required skills and submit your application.')}
       <div class="job-list">
         ${CAREER_ROLES.map((r) => `
         <a class="job-card" href="/careers/${esc(r.slug)}.html" data-reveal>
           <div class="job-card-top">
             <span class="eyebrow">${esc(r.department)} · Ref: ${esc(r.ref)}</span>
-            <span class="job-badge">Campus Recruitment</span>
+            <span class="job-badge">${esc(r.badge || 'Full-Time')}</span>
           </div>
           <h3>${esc(r.title)}</h3>
           <p class="job-card-sub">${esc(r.subtitle)}</p>
@@ -543,7 +544,7 @@ export function careersPage() {
 
   <section class="section section-tint">
     <div class="wrap">
-      ${sectionHead('Why start your career here', 'Five reasons to join our <em>engineering team</em>', '', 'center')}
+      ${sectionHead('Why start your career here', 'Five reasons to work at <em>Thathvamasi</em>', '', 'center')}
       <div class="grid grid-3">
         ${WHY_JOIN.map(([ico, t, d]) => `
         <article class="card card-static" data-reveal>
@@ -557,6 +558,77 @@ export function careersPage() {
 }
 
 export function careerDetailPage(r) {
+  const isCampus = r.mode === 'campus';
+  const panel = r.applyPanel || {
+    eyebrow: 'Application Details',
+    title: 'Coimbatore On-Site Hiring',
+    note: r.applyNote
+  };
+  const roleFields = isCampus ? `
+          <div class="field-row">
+            <label class="field"><span>Phone / WhatsApp *</span><input type="tel" name="mobile" autocomplete="tel" required minlength="8" maxlength="40" placeholder="+91 98765 43210"></label>
+            <label class="field"><span>College &amp; placement cell *</span><input name="college" required minlength="2" maxlength="180" placeholder="College &amp; TPO name"></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Computer Science stream *</span>
+              <select name="stream" required>
+                <option value="">Select stream</option>
+                <option value="B.Sc. Computer Science">B.Sc. Computer Science</option>
+                <option value="B.Sc. Information Technology">B.Sc. Information Technology</option>
+                <option value="BCA (Computer Applications)">BCA (Computer Applications)</option>
+                <option value="B.E. / B.Tech (CSE / IT)">B.E. / B.Tech (CSE / IT)</option>
+                <option value="M.Sc. CS / MCA">M.Sc. CS / MCA</option>
+                <option value="Other Computer Science Stream">Other Computer Science Stream</option>
+              </select>
+            </label>
+            <label class="field"><span>Current year of study *</span>
+              <select name="year" required>
+                <option value="">Select year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="Final Year / Graduate">Final Year / Graduate</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>GitHub profile URL *</span><input type="url" name="github" required placeholder="https://github.com/username"></label>
+            <label class="field"><span>Key technical skills</span><input name="skills" maxlength="300" placeholder="HTML, CSS, JS, React, Python, SQL, Git"></label>
+          </div>` : `
+          <div class="field-row">
+            <label class="field"><span>Phone / WhatsApp *</span><input type="tel" name="mobile" autocomplete="tel" required minlength="8" maxlength="40" placeholder="+91 98765 43210"></label>
+            <label class="field"><span>Current city / location *</span><input name="current_location" required minlength="2" maxlength="180" placeholder="Coimbatore, Tamil Nadu"></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Total experience *</span>
+              <select name="experience" required>
+                <option value="">Select experience</option>
+                <option value="Fresher (0–1 Year)">Fresher (0–1 Year)</option>
+                <option value="1 Year">1 Year</option>
+                <option value="2 Years">2 Years</option>
+                <option value="3–5 Years">3–5 Years</option>
+                <option value="5+ Years">5+ Years</option>
+              </select>
+            </label>
+            <label class="field"><span>Notice period / availability *</span>
+              <select name="notice_period" required>
+                <option value="">Select availability</option>
+                <option value="Immediate">Immediate</option>
+                <option value="Within 15 days">Within 15 days</option>
+                <option value="30 days">30 days</option>
+                <option value="More than 30 days">More than 30 days</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Current / previous company</span><input name="current_company" maxlength="200" placeholder="Organization name (or Fresher)"></label>
+            <label class="field"><span>LinkedIn profile URL</span><input type="url" name="portfolio" maxlength="400" placeholder="https://linkedin.com/in/username"></label>
+          </div>
+          <label class="field"><span>Key skills &amp; relevant experience</span><input name="skills" maxlength="300" placeholder="${esc(r.skillsPlaceholder || 'Relevant skills and experience')}"></label>`;
+
+  const consentText = isCampus
+    ? 'I agree to the <a href="/terms-conditions.html" target="_blank">Terms and Conditions</a> and <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>, and confirm this submission is routed via my college placement cell.'
+    : 'I agree to the <a href="/terms-conditions.html" target="_blank">Terms and Conditions</a> and <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>.';
+
   return `
   ${pageHero({
     crumbs: [['Home', '/'], ['Careers', '/careers.html'], [r.title]],
@@ -575,7 +647,7 @@ export function careerDetailPage(r) {
     <div class="wrap">
       <div class="career-head" data-reveal>
         <div>
-          <span class="eyebrow">Job Description · Campus Recruitment</span>
+          <span class="eyebrow">Job Description · ${esc(r.badge || 'Full-Time')}</span>
           <h2>${esc(r.title)}</h2>
           <p class="career-sub">${esc(r.subtitle)}</p>
         </div>
@@ -594,12 +666,12 @@ export function careerDetailPage(r) {
       <div class="split career-about">
         <div data-reveal>
           <span class="eyebrow">About Thathvamasi</span>
-          <h3>Engineering business software that runs real teams</h3>
+          <h3>${esc(r.aboutTitle || 'Technology, consulting and compliance under one roof')}</h3>
           <p>${esc(r.about)}</p>
         </div>
         <div data-reveal>
           <span class="eyebrow">Position Overview</span>
-          <h3>Production shipping from day one</h3>
+          <h3>${esc(r.overviewTitle || 'Role overview')}</h3>
           <p>${esc(r.overview)}</p>
         </div>
       </div>
@@ -608,7 +680,7 @@ export function careerDetailPage(r) {
 
   <section class="section section-tint">
     <div class="wrap">
-      ${sectionHead('Key responsibilities', 'What you will build across the stack')}
+      ${sectionHead('Key responsibilities', esc(r.responsibilitiesTitle || 'What you will handle in this role'))}
       <div class="grid grid-3">
         ${r.responsibilities.map((group, n) => `
         <article class="card card-static" data-reveal>
@@ -621,7 +693,7 @@ export function careerDetailPage(r) {
       <div class="career-table-wrap" data-reveal>
         <div class="sec-head">
           <span class="eyebrow">Skills</span>
-          <h3>Required foundation &amp; tools you will grow into</h3>
+          <h3>${esc(r.skillsTitle || 'Required foundation & preferred strengths')}</h3>
         </div>
         <div class="career-scroll">
           <table class="career-table">
@@ -652,9 +724,9 @@ export function careerDetailPage(r) {
           ${ticks(r.eligibility)}
         </div>
         <div class="panel">
-          <span class="eyebrow">Campus Drive Schedule</span>
-          <h3>Coordinated via Placement Cells</h3>
-          <p>${esc(r.applyNote)}</p>
+          <span class="eyebrow">${esc(panel.eyebrow)}</span>
+          <h3>${esc(panel.title)}</h3>
+          <p>${esc(panel.note)}</p>
           <p class="career-cell-meta">
             <strong>Office:</strong> ${esc(COMPANY.address)}
           </p>
@@ -665,7 +737,7 @@ export function careerDetailPage(r) {
       </div>
 
       <div class="career-selection">
-        ${sectionHead('Selection process', 'Four clear steps from registration to onboarding', '', 'center')}
+        ${sectionHead('Selection process', esc(r.selectionTitle || 'Four clear steps from application to onboarding'), '', 'center')}
         ${flow(r.selection)}
       </div>
     </div>
@@ -682,41 +754,12 @@ export function careerDetailPage(r) {
         <form class="form" data-career-form data-role-ref="${esc(r.ref)}" data-role-title="${esc(r.title)}" enctype="multipart/form-data" novalidate>
           <div class="form-head">
             <h3>Application Form · ${esc(r.ref)}</h3>
-            <p>${icon('check', 16)} For 2nd &amp; 3rd year Computer Science stream candidates applying through college placement cells.</p>
+            <p>${icon('check', 16)} ${esc(r.formIntro || 'Complete your details and attach your latest resume.')}</p>
           </div>
           <div class="field-row">
             <label class="field"><span>Full name *</span><input name="name" autocomplete="name" required minlength="2" maxlength="200" placeholder="Your full name"></label>
-            <label class="field"><span>Email *</span><input type="email" name="email" autocomplete="email" required placeholder="student@college.edu"></label>
-          </div>
-          <div class="field-row">
-            <label class="field"><span>Phone / WhatsApp *</span><input type="tel" name="mobile" autocomplete="tel" required minlength="8" maxlength="40" placeholder="+91 98765 43210"></label>
-            <label class="field"><span>College &amp; placement cell *</span><input name="college" required minlength="2" maxlength="180" placeholder="College &amp; TPO name"></label>
-          </div>
-          <div class="field-row">
-            <label class="field"><span>Computer Science stream *</span>
-              <select name="stream" required>
-                <option value="">Select stream</option>
-                <option value="B.Sc. Computer Science">B.Sc. Computer Science</option>
-                <option value="B.Sc. Information Technology">B.Sc. Information Technology</option>
-                <option value="BCA (Computer Applications)">BCA (Computer Applications)</option>
-                <option value="B.E. / B.Tech (CSE / IT)">B.E. / B.Tech (CSE / IT)</option>
-                <option value="M.Sc. CS / MCA">M.Sc. CS / MCA</option>
-                <option value="Other Computer Science Stream">Other Computer Science Stream</option>
-              </select>
-            </label>
-            <label class="field"><span>Current year of study *</span>
-              <select name="year" required>
-                <option value="">Select year</option>
-                <option value="2nd Year">2nd Year</option>
-                <option value="3rd Year">3rd Year</option>
-                <option value="Final Year / Graduate">Final Year / Graduate</option>
-              </select>
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="field"><span>GitHub profile URL *</span><input type="url" name="github" required placeholder="https://github.com/username"></label>
-            <label class="field"><span>Key technical skills</span><input name="skills" maxlength="300" placeholder="HTML, CSS, JS, React, Python, SQL, Git"></label>
-          </div>
+            <label class="field"><span>Email *</span><input type="email" name="email" autocomplete="email" required placeholder="${isCampus ? 'student@college.edu' : 'you@example.com'}"></label>
+          </div>${roleFields}
           <label class="field">
             <span>Upload resume (PDF, DOC, DOCX · Max 5 MB) *</span>
             <div class="file-drop">
@@ -724,9 +767,9 @@ export function careerDetailPage(r) {
               <small class="file-hint" data-file-hint>Choose a PDF, DOC, or DOCX file (up to 5 MB).</small>
             </div>
           </label>
-          <label class="consent"><input type="checkbox" name="onsite_confirmed" value="Yes" required> <span>I confirm my availability for full-time, on-site employment at our Coimbatore office (Monday to Saturday).</span></label>
+          <label class="consent"><input type="checkbox" name="onsite_confirmed" value="Yes" required> <span>${esc(r.confirmText || 'I confirm my availability for full-time, on-site employment at our Coimbatore office (Monday to Saturday).')}</span></label>
           <div class="form-foot">
-            <label class="consent"><input type="checkbox" name="consent" required> <span>I agree to the <a href="/terms-conditions.html" target="_blank">Terms and Conditions</a> and <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>, and confirm this submission is routed via my college placement cell.</span></label>
+            <label class="consent"><input type="checkbox" name="consent" required> <span>${consentText}</span></label>
             <button class="btn btn-primary" type="submit">Submit application ${icon('arrow', 17)}</button>
           </div>
           <p class="form-status" role="status"></p>

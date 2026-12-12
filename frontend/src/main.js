@@ -295,7 +295,17 @@ function careerForms() {
         fd.set('role_title', roleTitle);
         return fd;
       },
-      fallbackSummary: (data) => `Application (${roleRef}): ${data.name}\n${data.college}\n${data.stream} (${data.year})\nGitHub: ${data.github}`
+      fallbackSummary: (data) => [
+        `Application (${roleRef}): ${data.name}`,
+        data.college && `College: ${data.college}`,
+        data.stream && `${data.stream}${data.year ? ` (${data.year})` : ''}`,
+        data.current_location && `Location: ${data.current_location}`,
+        data.experience && `Experience: ${data.experience}`,
+        data.current_company && `Company: ${data.current_company}`,
+        data.notice_period && `Notice Period: ${data.notice_period}`,
+        data.github && `GitHub: ${data.github}`,
+        data.portfolio && `LinkedIn: ${data.portfolio}`
+      ].filter(Boolean).join('\n')
     });
   });
 }

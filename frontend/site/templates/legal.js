@@ -3,8 +3,8 @@ import { breadcrumbs } from './components.js';
 
 const contactBlock = (role) => `
   <p><strong>${COMPANY.legalName}</strong><br>${role ? `${role}<br>` : ''}${COMPANY.address}<br>
-  Phone: <a href="${COMPANY.phoneHref}">${COMPANY.phone}</a><br>
-  Email: ${COMPANY.emails.map((e) => `<a href="mailto:${e}">${e}</a>`).join(' · ')}</p>`;
+  Phone: <a href="${COMPANY.phoneHref}">${COMPANY.phone}</a>${COMPANY.emails.length ? `<br>
+  Email: ${COMPANY.emails.map((e) => `<a href="mailto:${e}">${e}</a>`).join(' · ')}` : ''}</p>`;
 
 const p = (...text) => text.map((t) => `<p>${t}</p>`).join('');
 const ul = (...items) => `<ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;

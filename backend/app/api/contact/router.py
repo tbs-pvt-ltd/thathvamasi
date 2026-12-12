@@ -53,7 +53,6 @@ async def contact_info():
         "company": "Thathvamasi Business Solutions",
         "headquarters": "D.No. 145, 2nd Floor, 5th Street, Gandipuram, Coimbatore - 641012, Tamil Nadu, India",
         "phone": "+91 70101 43762",
-        "email": "info@thathvamasi.com",
         "working_hours": "Monday - Saturday: 9:00 AM - 6:30 PM IST"
     }
 
@@ -148,10 +147,15 @@ async def submit_career_application(
     name: str = Form(..., min_length=2, max_length=255),
     email: str = Form(..., max_length=255),
     mobile: str = Form(..., min_length=8, max_length=50),
-    college: str = Form(..., min_length=2, max_length=255),
-    stream: str = Form(..., min_length=2, max_length=150),
-    year: str = Form(..., min_length=1, max_length=80),
-    github: str = Form(..., min_length=4, max_length=500),
+    college: Optional[str] = Form(None, max_length=255),
+    stream: Optional[str] = Form(None, max_length=150),
+    year: Optional[str] = Form(None, max_length=80),
+    github: Optional[str] = Form(None, max_length=500),
+    current_location: Optional[str] = Form(None, max_length=180),
+    experience: Optional[str] = Form(None, max_length=120),
+    notice_period: Optional[str] = Form(None, max_length=120),
+    current_company: Optional[str] = Form(None, max_length=255),
+    portfolio: Optional[str] = Form(None, max_length=500),
     projects: Optional[str] = Form(None, max_length=4000),
     skills: Optional[str] = Form(None, max_length=500),
     onsite_confirmed: Optional[str] = Form("Yes", max_length=50),
@@ -191,10 +195,24 @@ async def submit_career_application(
 
         lines = [
             f"Role: {role_title.strip()} ({role_ref.strip()})",
-            f"College / Placement Cell: {college.strip()}",
-            f"Stream & Year: {stream.strip()} — {year.strip()}",
-            f"GitHub Profile: {github.strip()}",
         ]
+        if college and college.strip():
+            lines.append(f"College / Placement Cell: {college.strip()}")
+        if stream and stream.strip():
+            year_part = f" — {year.strip()}" if year and year.strip() else ""
+            lines.append(f"Stream & Year: {stream.strip()}{year_part}")
+        if github and github.strip():
+            lines.append(f"GitHub Profile: {github.strip()}")
+        if current_location and current_location.strip():
+            lines.append(f"Current Location: {current_location.strip()}")
+        if experience and experience.strip():
+            lines.append(f"Total Experience: {experience.strip()}")
+        if notice_period and notice_period.strip():
+            lines.append(f"Notice Period / Availability: {notice_period.strip()}")
+        if current_company and current_company.strip():
+            lines.append(f"Current / Previous Company: {current_company.strip()}")
+        if portfolio and portfolio.strip():
+            lines.append(f"LinkedIn / Portfolio: {portfolio.strip()}")
         if skills and skills.strip():
             lines.append(f"Key Skills: {skills.strip()}")
         lines.extend([
