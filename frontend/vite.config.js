@@ -11,6 +11,22 @@ const pages = generate();
 export default defineConfig({
   plugins: [
     {
+      // Serve /qr (no trailing slash) like production does.
+      name: 'qr-clean-url',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === '/qr' || req.url?.startsWith('/qr?')) req.url = '/qr/index.html' + req.url.slice(3);
+          next();
+        });
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === '/qr' || req.url?.startsWith('/qr?')) req.url = '/qr/index.html' + req.url.slice(3);
+          next();
+        });
+      }
+    },
+    {
       name: 'copy-admin-entry',
       closeBundle() {
         const distAdminIndex = resolve(rootDir, 'dist/admin/index.html');
@@ -42,7 +58,7 @@ export default defineConfig({
     // The admin console uses top-level await.
     target: 'es2022',
     rollupOptions: {
-      input: { ...pages, admin: resolve(rootDir, 'admin/index.html') }
+      input: { ...pages, admin: resolve(rootDir, 'admin/index.html'), qr: resolve(rootDir, 'qr/index.html') }
     }
   }
 });

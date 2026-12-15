@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#ffffff">
+  <title>TableDine Follow-ups</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/images/web/ed-icon.png">
+  <link rel="apple-touch-icon" href="/images/web/ed-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/qr.css">
+</head>
+<body>
+  <section class="login" id="loginView" hidden>
+    <div class="login-top"><img src="/images/web/ed-mark.png" alt="TableDine" width="132" height="71"></div>
+    <form id="loginForm">
+      <h1>TableDine follow-ups</h1>
+      <p class="alert" id="loginError" role="alert" hidden></p>
+      <label>Username<input name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label>Password
+        <span class="reveal"><input type="password" name="password" required autocomplete="current-password"><button type="button" id="showPassword" aria-pressed="false">Show</button></span>
+      </label>
+      <label class="check"><input type="checkbox" name="remember" checked> Remember me</label>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <p class="offline" id="offline" role="status" hidden>Cannot reach the server. You are still signed in, trying again…</p>
+
+  <div class="app" id="appView" hidden>
+    <header class="top">
+      <div class="bar-top">
+        <img src="/images/web/ed-mark.png" alt="TableDine" width="48" height="26">
+        <details class="account" id="account">
+          <summary><span id="meName"></span></summary>
+          <div class="menu">
+            <button type="button" id="teamBtn" hidden>Add team member</button>
+            <button type="button" id="logoutBtn">Sign out</button>
+          </div>
+        </details>
+      </div>
+      <h1 class="slogan" id="slogan"></h1>
+      <div class="find">
+        <input type="search" id="search" placeholder="Search clients" aria-label="Search clients, places and notes">
+        <button type="button" id="filterBtn" aria-expanded="false" aria-controls="filters">Filter</button>
+      </div>
+      <div class="filters" id="filters" hidden>
+        <div class="field"><span class="sr-only">Filter by person</span><select id="ownerFilter"><option value="">Everyone</option></select></div>
+        <div class="field"><span class="sr-only">Filter by outlet type</span><select id="typeFilter">
+          <option value="">All outlets</option>
+          <option value="theatre">Theatre</option>
+          <option value="pub_bar">Pub / Bar</option>
+          <option value="canteen">Canteen</option>
+          <option value="food_court">Food court</option>
+          <option value="restaurant">Restaurant</option>
+          <option value="none">Type not set</option>
+        </select></div>
+      </div>
+    </header>
+    <nav class="tabs" id="tabs" aria-label="Clients by status">
+      <button type="button" data-tab="overdue"><b></b>Overdue</button>
+      <button type="button" data-tab="today"><b></b>Today</button>
+      <button type="button" data-tab="upcoming"><b></b>Upcoming</button>
+      <button type="button" data-tab="nodate"><b></b>No date</button>
+      <button type="button" data-tab="converted"><b></b>Converted</button>
+    </nav>
+
+    <p class="alert" id="loadError" hidden>Could not load the list. <button type="button" id="retryBtn">Try again</button></p>
+    <main><ul id="list"></ul></main>
+
+    <div class="dock"><button class="btn primary" type="button" id="addBtn">New log</button></div>
+  </div>
+
+  <dialog class="sheet" id="addSheet" aria-labelledby="addTitle">
+    <header><h2 id="addTitle">New log</h2><button type="button" class="close" data-close>Cancel</button></header>
+    <form id="addForm" novalidate>
+      <label>Client name<input name="client_name" required maxlength="255" autocomplete="off"></label>
+      <div class="two">
+        <div class="field"><span>Outlet type</span>
+          <select name="client_type">
+            <option value="">Choose</option>
+            <option value="theatre">Theatre</option>
+            <option value="pub_bar">Pub / Bar</option>
+            <option value="canteen">Canteen</option>
+            <option value="food_court">Food court</option>
+            <option value="restaurant">Restaurant</option>
+          </select>
+        </div>
+        <div class="field"><span>Who you met</span>
+          <select name="contact_role">
+            <option value="">Choose</option>
+            <option value="owner">Owner</option>
+            <option value="manager">Manager</option>
+            <option value="staff">Staff</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <label>Phone <i>optional</i><input name="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="off"></label>
+        <label>Address <i>optional</i><input name="address" maxlength="500" autocomplete="off"></label>
+      <label>What did they say?<textarea enterkeyhint="done" name="notes" rows="3" required maxlength="5000"></textarea></label>
+      <div class="two">
+        <label>Visited on<input name="log_date" type="date" required></label>
+        <label>Next follow-up<input name="next_followup_date" type="date"></label>
+      </div>
+      <div class="dates" data-for="#addForm [name=next_followup_date]"></div>
+      <div class="two">
+        <div class="field"><span>Next step</span>
+          <select name="next_action">
+            <option value="follow_up">Follow up</option>
+            <option value="schedule_meeting">Schedule meeting</option>
+            <option value="technical_team">Technical team</option>
+          </select>
+        </div>
+        <div class="field"><span>Assign to</span><select name="assigned_to_email" id="assignSelect"></select></div>
+      </div>
+      <footer>
+        <p class="alert" id="addError" role="alert" hidden></p>
+        <button class="btn primary" type="submit">Save log</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="detailSheet" aria-labelledby="dName">
+    <header><h2 id="dName"></h2><button type="button" class="close" data-close>Close</button></header>
+    <p class="summary" id="dSummary"></p>
+    <div class="contact" id="dContact"></div>
+    <ol class="history" id="dHistory"></ol>
+    <form id="updateForm" novalidate>
+      <details class="edit" id="editBox">
+        <summary>Edit client details</summary>
+        <label>Client name<input name="client_name" maxlength="255" autocomplete="off"></label>
+        <div class="two">
+        <div class="field"><span>Outlet type</span>
+          <select name="client_type">
+            <option value="">Choose</option>
+            <option value="theatre">Theatre</option>
+            <option value="pub_bar">Pub / Bar</option>
+            <option value="canteen">Canteen</option>
+            <option value="food_court">Food court</option>
+            <option value="restaurant">Restaurant</option>
+          </select>
+        </div>
+        <div class="field"><span>Who you met</span>
+          <select name="contact_role">
+            <option value="">Choose</option>
+            <option value="owner">Owner</option>
+            <option value="manager">Manager</option>
+            <option value="staff">Staff</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        </div>
+        <label>Phone<input name="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="off"></label>
+        <label>Address<input name="address" maxlength="500" autocomplete="off"></label>
+      </details>
+      <label>Add an update<textarea enterkeyhint="done" name="add_note" rows="2" maxlength="5000"></textarea></label>
+      <label><span id="dateLabel">Next follow-up</span><input name="next_followup_date" type="date"></label>
+      <div class="dates" data-for="#updateForm [name=next_followup_date]"></div>
+      <div class="two">
+        <div class="field"><span>Next step</span>
+          <select name="next_action">
+            <option value="follow_up">Follow up</option>
+            <option value="schedule_meeting">Schedule meeting</option>
+            <option value="technical_team">Technical team</option>
+          </select>
+        </div>
+        <div class="field"><span>Assign to</span><select name="assigned_to_email" id="dAssign"></select></div>
+      </div>
+      <footer>
+        <p class="alert" id="dError" role="alert" hidden></p>
+        <button class="btn" type="button" id="convertBtn"></button>
+        <button class="btn primary" type="submit">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="convertSheet" aria-labelledby="convertTitle">
+    <header><h2 id="convertTitle"></h2><button type="button" class="close" data-close>Cancel</button></header>
+    <form id="convertForm" novalidate>
+      <label>What needs to be done?<textarea enterkeyhint="done" name="work" rows="4" required maxlength="4900"></textarea></label>
+      <label>Setup date given<input name="setup_date" type="date"></label>
+      <div class="dates" data-for="#convertForm [name=setup_date]"></div>
+      <div class="field"><span>Who will do the setup?</span>
+        <select name="assigned_to_email" id="convertAssign"></select>
+      </div>
+      <footer>
+        <p class="alert" id="cError" role="alert" hidden></p>
+        <button class="btn primary" type="submit">Mark converted</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="teamSheet" aria-labelledby="teamTitle">
+    <header><h2 id="teamTitle">Add team member</h2><button type="button" class="close" data-close>Close</button></header>
+    <form id="teamForm">
+      <p class="good" id="teamOk" role="status" hidden></p>
+      <label>Name<input name="full_name" required minlength="2" maxlength="120" autocomplete="off"></label>
+      <label>Username<input name="username" required minlength="2" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Password <i>at least 6 characters</i><input name="password" required minlength="6" maxlength="200" autocomplete="off"></label>
+      <footer>
+        <p class="alert" id="teamError" role="alert" hidden></p>
+        <button class="btn primary" type="submit">Create login</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="/src/qr.js"></script>
+</body>
+</html>

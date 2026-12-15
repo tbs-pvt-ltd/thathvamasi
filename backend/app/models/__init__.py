@@ -42,6 +42,7 @@ from app.models.blog_model import (
     BlogTag,
 )
 from app.models.contact_model import ContactEnquiry
+from app.models.followup_model import FollowUpLog
 from app.models.db_mixins import (
     TimestampMixin,
     UUIDMixin,

@@ -5,6 +5,10 @@
 /admin      /admin/index.html   200
 /admin/     /admin/index.html   200
 
+# TableDine follow-up log
+/qr         /qr/index.html      200
+/qr/        /qr/index.html      200
+
 # API Reverse Proxy (can be redirected to live backend)
 /api/*  https://api.tbspltd.com/api/:splat  200
 
