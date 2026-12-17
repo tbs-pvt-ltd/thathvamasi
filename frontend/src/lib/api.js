@@ -36,35 +36,49 @@ export const Api = {
 
   submitCareerApplication: (formData) => request('/contact/career-apply', { method: 'POST', body: formData }),
 
-  async fetchResumeBlob(resumeRef, filename = 'resume.pdf') {
+  async fetchResumeResult(resumeRef, filename = 'resume.pdf') {
     const isExternal = resumeRef.startsWith('http');
     const path = resumeRef.startsWith('/api/') ? resumeRef.slice(4) : resumeRef;
     const url = isExternal ? resumeRef : `${API_BASE}${path}`;
     const token = localStorage.getItem(TOKEN) || sessionStorage.getItem(TOKEN);
     try {
       const res = await fetch(url, { headers: !isExternal && token ? { Authorization: `Bearer ${token}` } : {} });
-      if (!res.ok) return null;
+      if (!res.ok) return { ok: false, status: res.status, blob: null };
       const raw = await res.blob();
       const isPdf = filename.toLowerCase().endsWith('.pdf') || resumeRef.toLowerCase().split('?')[0].endsWith('.pdf');
-      if (isPdf && (!raw.type || raw.type === 'application/octet-stream')) {
-        return new Blob([raw], { type: 'application/pdf' });
-      }
-      return raw;
+      const blob = (isPdf && (!raw.type || raw.type === 'application/octet-stream'))
+        ? new Blob([raw], { type: 'application/pdf' })
+        : raw;
+      return { ok: true, status: res.status, blob };
     } catch {
-      return null;
+      return { ok: false, status: 0, blob: null };
     }
   },
 
+  async fetchResumeBlob(resumeRef, filename = 'resume.pdf') {
+    const res = await this.fetchResumeResult(resumeRef, filename);
+    return res.blob;
+  },
+
   async downloadResume(resumeRef, filename = 'resume.pdf', cachedBlob = null) {
-    const blob = cachedBlob || await this.fetchResumeBlob(resumeRef, filename);
-    if (!blob) return false;
-    const href = URL.createObjectURL(blob);
+    if (cachedBlob) {
+      const href = URL.createObjectURL(cachedBlob);
+      const a = Object.assign(document.createElement('a'), { href, download: filename });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      return { ok: true, status: 200 };
+    }
+    const res = await this.fetchResumeResult(resumeRef, filename);
+    if (!res.blob) return { ok: false, status: res.status };
+    const href = URL.createObjectURL(res.blob);
     const a = Object.assign(document.createElement('a'), { href, download: filename });
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
-    return true;
+    return { ok: true, status: res.status };
   },
 
   async getEnquiries() {

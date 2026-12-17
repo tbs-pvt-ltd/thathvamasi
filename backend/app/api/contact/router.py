@@ -8,12 +8,12 @@ from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, EmailStr, Field, TypeAdapter, ValidationError as PydanticValidationError
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from app.core.database import get_db
-from app.models.contact_model import ContactEnquiry
+from app.models.contact_model import ContactEnquiry, CareerResumeFile
 from app.core.security import check_admin_permissions, limiter
 from app.services.file_upload_service import file_upload_service
 
@@ -77,6 +77,13 @@ async def submit_enquiry(
             status="new"
         )
         db.add(new_enquiry)
+        if upload_res.get("storage_type") != "cloudinary" and upload_res.get("file_path") and os.path.isfile(upload_res["file_path"]):
+            with open(upload_res["file_path"], "rb") as rf:
+                db.add(CareerResumeFile(
+                    filename=upload_res["saved_filename"],
+                    content_type=upload_res.get("file_type") or resume.content_type or "application/pdf",
+                    data=rf.read(),
+                ))
         await db.commit()
         await db.refresh(new_enquiry)
 
@@ -233,6 +240,13 @@ async def submit_career_application(
             status="new",
         )
         db.add(new_enquiry)
+        if upload_res.get("storage_type") != "cloudinary" and upload_res.get("file_path") and os.path.isfile(upload_res["file_path"]):
+            with open(upload_res["file_path"], "rb") as rf:
+                db.add(CareerResumeFile(
+                    filename=upload_res["saved_filename"],
+                    content_type=upload_res.get("file_type") or resume.content_type or "application/pdf",
+                    data=rf.read(),
+                ))
         await db.commit()
         await db.refresh(new_enquiry)
 
@@ -262,16 +276,29 @@ async def submit_career_application(
 @router.get("/resumes/{filename}")
 async def download_career_resume(
     filename: str,
+    db: AsyncSession = Depends(get_db),
     admin=Depends(check_admin_permissions),
 ):
     """
     Download an uploaded applicant resume (admin-authenticated only).
+    Checks local disk first and falls back to PostgreSQL backup storage.
     """
     safe_name = os.path.basename(filename)
     target = os.path.realpath(os.path.join(_RESUMES_DIR, safe_name))
-    if not safe_name or os.path.commonpath([_RESUMES_DIR, target]) != _RESUMES_DIR or not os.path.isfile(target):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Resume file not found"
-        )
-    return FileResponse(target, filename=safe_name)
+    if safe_name and os.path.commonpath([_RESUMES_DIR, target]) == _RESUMES_DIR and os.path.isfile(target):
+        return FileResponse(target, filename=safe_name)
+
+    if safe_name:
+        res = await db.execute(select(CareerResumeFile).where(CareerResumeFile.filename == safe_name))
+        stored = res.scalar_one_or_none()
+        if stored:
+            return Response(
+                content=stored.data,
+                media_type=stored.content_type or "application/pdf",
+                headers={"Content-Disposition": f'inline; filename="{safe_name}"'},
+            )
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Resume file not found"
+    )
