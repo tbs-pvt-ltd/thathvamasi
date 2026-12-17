@@ -92,6 +92,13 @@ async function extractDocxParagraphs(buffer) {
   }).filter((item) => item.text);
 }
 
+function resumeErrorMessage(status) {
+  if (status === 404) return 'Resume file was not found on the server (404). Older local uploads are cleared if the backend container restarts without a persistent volume.';
+  if (status === 401 || status === 403) return `Session expired or unauthorized (${status}). Sign out and sign back in to view resumes.`;
+  if (status >= 500) return `Server error (${status}) while fetching this resume.`;
+  return 'Could not load document preview (network or CORS error).';
+}
+
 async function loadResumePreview(resumeRef, filename) {
   const token = ++activePreviewToken;
   const stage = $('#docStage');
@@ -108,11 +115,11 @@ async function loadResumePreview(resumeRef, filename) {
   }
 
   stage.replaceChildren(el('p', { className: 'doc-state', textContent: 'Loading document preview...' }));
-  const blob = await Api.fetchResumeBlob(resumeRef, filename);
+  const { blob, status } = await Api.fetchResumeResult(resumeRef, filename);
   if (token !== activePreviewToken) return;
 
   if (!blob) {
-    stage.replaceChildren(el('p', { className: 'doc-state', textContent: 'Could not load document preview. Use "Download resume" to open the file.' }));
+    stage.replaceChildren(el('p', { className: 'doc-state', textContent: resumeErrorMessage(status) }));
     return;
   }
   activePreviewBlob = blob;
@@ -186,9 +193,9 @@ function openDetail(e) {
     dlBtn.hidden = false;
     dlBtn.onclick = async () => {
       dlBtn.disabled = true;
-      const ok = await Api.downloadResume(resumeMatch[1], filename, activePreviewBlob);
+      const res = await Api.downloadResume(resumeMatch[1], filename, activePreviewBlob);
       dlBtn.disabled = false;
-      if (!ok) toast('Could not download resume', 'error');
+      if (!res.ok) toast(resumeErrorMessage(res.status), 'error');
     };
     previewBox.hidden = false;
     dialog.classList.add('has-doc');
@@ -201,6 +208,8 @@ function openDetail(e) {
   }
 
   dialog.showModal();
+  dialog.focus({ preventScroll: true });
+  dialog.scrollTop = 0;
 }
 
 function filtered() {

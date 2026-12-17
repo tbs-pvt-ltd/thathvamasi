@@ -3,10 +3,23 @@ SQLAlchemy Contact Enquiry model for Thathvamasi HR Consultancy
 """
 
 import uuid
-from sqlalchemy import Column, String, Text, DateTime, Index
+from sqlalchemy import Column, String, Text, DateTime, Index, LargeBinary
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.core.database import Base
+
+
+class CareerResumeFile(Base):
+    """
+    Persistent PostgreSQL backup for uploaded career resume files
+    so container restarts/redeploys never lose local resume uploads.
+    """
+    __tablename__ = "career_resume_files"
+
+    filename = Column(String(255), primary_key=True)
+    content_type = Column(String(255), nullable=False, default="application/pdf")
+    data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 class ContactEnquiry(Base):

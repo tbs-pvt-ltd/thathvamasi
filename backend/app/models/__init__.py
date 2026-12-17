@@ -41,7 +41,7 @@ from app.models.blog_model import (
     BlogCategory,
     BlogTag,
 )
-from app.models.contact_model import ContactEnquiry
+from app.models.contact_model import ContactEnquiry, CareerResumeFile
 from app.models.db_mixins import (
     TimestampMixin,
     UUIDMixin,
@@ -84,6 +84,9 @@ __all__ = [
     "BlogComment",
     "BlogCategory",
     "BlogTag",
+    # Contact
+    "ContactEnquiry",
+    "CareerResumeFile",
     # Mixins
     "TimestampMixin",
     "UUIDMixin",

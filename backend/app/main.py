@@ -68,7 +68,14 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Configure CORS
+# Setup security middleware
+setup_security(app)
+
+# Add custom middleware
+app.add_middleware(ErrorHandlerMiddleware, debug=settings.ENVIRONMENT != "production")
+app.add_middleware(RequestValidationMiddleware)
+
+# Configure CORS last (outermost in Starlette LIFO) so error/rate-limit responses also include CORS headers.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -77,13 +84,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Setup security middleware
-setup_security(app)
-
-# Add custom middleware
-app.add_middleware(ErrorHandlerMiddleware, debug=settings.ENVIRONMENT != "production")
-app.add_middleware(RequestValidationMiddleware)
 
 # Only article images are public. Older uploads (resumes and the like) must not be downloadable.
 os.makedirs("app/static/uploads/blog_images", exist_ok=True)
