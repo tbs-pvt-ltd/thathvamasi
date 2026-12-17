@@ -159,7 +159,7 @@ export const related = (pillar, current) => `
 /** Photo card: the picture zooms and an arrow turns on hover. */
 export const photoCard = ({ href, photo, title, text = '' }) => `
   <a class="pcard" href="${href}" data-reveal>
-    ${img(photo, '')}
+    ${img(photo, title)}
     <span class="pcard-body">
       <b>${esc(title)}</b>
       ${text ? `<small>${esc(text)}</small>` : ''}

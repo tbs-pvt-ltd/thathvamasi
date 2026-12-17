@@ -343,7 +343,7 @@ async function liveInsights() {
 }
 
 function smoothScroll() {
-  if (calm) return;
+  if (calm || window.matchMedia('(pointer: coarse)').matches) return;
   window.lenis = new Lenis({ autoRaf: true, anchors: { offset: -70 }, prevent: (node) => node.classList?.contains('drawer') });
 }
 

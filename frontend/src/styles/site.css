@@ -558,6 +558,8 @@ body.area-products main { --accent: #7c3aed; --accent-dark: #6227c9; --accent-so
   .fix-arrow { justify-self: center; rotate: 90deg; }
   .tabs:not(.tabs-left) { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; }
   .tabs button { flex-shrink: 0; }
+  .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; }
+  .crumbs a, .footer-bottom nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 2px; }
 }
 @media (max-width: 460px) {
   .wrap { width: calc(100% - 32px); }
