@@ -109,6 +109,12 @@ async def get_current_user(
             result = await db.execute(stmt)
             user = result.scalar_one_or_none()
     except Exception:
+        # A database hiccup is not a bad login: say "try again" so nobody gets signed out.
+        if email.lower() != settings.ADMIN_EMAIL.lower():
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="The server is busy. Please try again."
+            )
         user = None
     
     if user is None:
