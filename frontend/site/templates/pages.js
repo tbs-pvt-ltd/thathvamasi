@@ -21,7 +21,7 @@ const TOTAL = PILLARS.reduce((n, p) => n + p.items.length, 0);
 const CATEGORY_TONE = { Transformation: '#7c3aed', Finance: '#059669', Accounting: '#059669', Compliance: '#059669', Marketing: '#db2777', Software: '#2563eb', Technology: '#2563eb' };
 const insightCard = (a) => `
   <a class="post" href="/insights/${a.slug}.html" data-cat="${esc(a.category)}" style="--c:${CATEGORY_TONE[a.category] || '#2563eb'}" data-reveal>
-    <div class="post-img">${img(a.image, '')}<span class="post-cat">${esc(a.category)}</span></div>
+    <div class="post-img">${img(a.image, a.title)}<span class="post-cat">${esc(a.category)}</span></div>
     <div class="post-body">
       <small class="post-meta">${icon('clock', 14)} ${a.read}</small>
       <h3>${esc(a.title)}</h3>
@@ -86,7 +86,7 @@ const buildLifecycle = (tint = '') => `
           <h4>What you receive</h4>
           ${ticks(outputs)}
         </div>
-        ${img(['studio', 'item-branding-design', 'item-custom-software', 'item-performance-marketing', 'item-cloud-devops', 'advisors'][n], '', { cls: 'shot' })}
+        ${img(['studio', 'item-branding-design', 'item-custom-software', 'item-performance-marketing', 'item-cloud-devops', 'advisors'][n], `${name} — ${title}`, { cls: 'shot' })}
       </div>`).join('')}
     </div>
   </section>`;
@@ -108,7 +108,7 @@ const complianceYear = () => `
         <p>We keep one calendar for your business, remind you before each date and show what is still pending from your side.</p>
         ${ticks(['Monthly: TDS, GST, PF and ESI', 'Quarterly: TDS returns and advance tax', 'Yearly: ROC filings, income tax and audit', 'Event-based: director, address and capital changes'])}
       </div>
-      <div data-reveal>${img('item-mca-compliance', '', { cls: 'shot' })}</div>
+      <div data-reveal>${img('item-mca-compliance', 'MCA, GST, TDS and ROC compliance calendar workflow', { cls: 'shot' })}</div>
     </div>
   </section>`;
 
@@ -130,7 +130,7 @@ const productTabs = () => `
             <a class="btn btn-outline" href="${itemHref(PRODUCTS, p)}">See features</a>
           </div>
         </div>
-        ${img(`item-${p.slug}`, '', { cls: 'shot' })}
+        ${img(`item-${p.slug}`, `${p.name} — ${p.h1}`, { cls: 'shot' })}
       </div>`).join('')}
     </div>
   </section>`;
@@ -162,7 +162,7 @@ export function home() {
     <div class="wrap open-grid">
       <div class="open-copy">
         <span class="live"><i></i> Business development partner · Coimbatore</span>
-        <h1>We take your business <em>to the next level</em></h1>
+        <h1>Software, Digital Marketing &amp; <em>Accounting in Coimbatore</em></h1>
         <p>Software development, digital marketing and accounting from one team that owns the result with you.</p>
         <div class="actions">
           ${go('/contact.html', 'Start your transformation')}
@@ -225,7 +225,7 @@ export function home() {
           <a class="pill" style="background:var(--btn)" href="${itemHref(PRODUCTS, p)}">Explore ${esc(p.name)}</a>
         </div>
         <div class="proj-card">
-          <div class="proj-shots">${photos.map((f, k) => `<figure class="ps${k + 1}">${img(f, '')}</figure>`).join('')}</div>
+          <div class="proj-shots">${photos.map((f, k) => `<figure class="ps${k + 1}">${img(f, `${p.name} module preview ${k + 1}`)}</figure>`).join('')}</div>
           <div class="proj-note">
             <h3>${esc(p.h1)}</h3>
             <ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
@@ -344,7 +344,7 @@ export function pillarPage(p) {
         <h2>How an engagement with us feels</h2>
         ${ticks(['A written scope and price before work starts', 'One named point of contact', 'Progress you can see, not just hear about', 'A monthly review against the goals we agreed', 'Your data and accounts remain yours'])}
       </div>
-      <div class="split-media" data-reveal>${img(isProducts ? 'advisors' : 'studio', '')}</div>
+      <div class="split-media" data-reveal>${img(isProducts ? 'advisors' : 'studio', isProducts ? `${p.name} demonstration with Thathvamasi team` : `${p.name} consultation in Coimbatore`)}</div>
     </div>
   </section>
   <section class="section section-tint">
@@ -434,7 +434,7 @@ export function itemPage(p, item) {
 
   <section class="section">
     <div class="wrap split">
-      <div class="split-media" data-reveal>${img(`pillar-${p.key}`, '')}</div>
+      <div class="split-media" data-reveal>${img(`pillar-${p.key}`, `${item.name} — ${p.name}`)}</div>
       <div data-reveal>
         <span class="eyebrow">Is this for you?</span>
         <h2>Signs it is time to act</h2>
@@ -520,7 +520,13 @@ export function industryPage(ind) {
   <section class="section">
     <div class="wrap">
       ${sectionHead('Other industries', 'Explore more sectors')}
-      <div class="chips chips-lg">${INDUSTRIES.filter((i) => i.slug !== ind.slug).map((i) => `<a class="chip" href="/industries/${i.slug}.html">${esc(i.name)}</a>`).join('')}</div>
+      <div class="chips chips-lg" style="margin-bottom:18px">${INDUSTRIES.filter((i) => i.slug !== ind.slug).map((i) => `<a class="chip" href="/industries/${i.slug}.html">${esc(i.name)}</a>`).join('')}</div>
+      <div class="chips">
+        <a class="chip" href="/services-guide/">All 37 Specialised Services</a>
+        <a class="chip" href="/coimbatore/">Coimbatore Business Hub</a>
+        <a class="chip" href="/reference/">NIC-2008, GST &amp; ROC Reference</a>
+        <a class="chip" href="/insights.html">Insights &amp; Compliance Guides</a>
+      </div>
     </div>
   </section>
   ${talk()}`;
@@ -700,7 +706,7 @@ export function careerDetailPage(r) {
   ${pageHero({
     crumbs: [['Home', '/'], ['Careers', '/careers.html'], [r.title]],
     eyebrow: `Job Description · ${r.ref}`,
-    title: r.title,
+    title: r.title.includes('Coimbatore') ? r.title : `${r.title} in Coimbatore`,
     text: `${r.subtitle} — ${r.pullquote}`,
     photo: 'studio',
     actions: `
@@ -910,6 +916,7 @@ export function articlePage(a) {
       </nav>
       <article class="article">
         ${img(a.image, a.title, { cls: 'article-img', eager: true })}
+        <p style="color:var(--muted);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px"><strong>Reviewed by:</strong> Thathvamasi Advisory &amp; Engineering Team · Gandipuram, Coimbatore${a.date ? ` · Updated ${esc(a.date)}` : ''}</p>
         ${sections.map(renderSection).join('')}
       </article>
     </div>
@@ -918,6 +925,7 @@ export function articlePage(a) {
   <section class="section">
     <article class="wrap article">
       ${img(a.image, a.title, { cls: 'article-img', eager: true })}
+      <p style="color:var(--muted);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px"><strong>Reviewed by:</strong> Thathvamasi Advisory &amp; Engineering Team · Gandipuram, Coimbatore${a.date ? ` · Updated ${esc(a.date)}` : ''}</p>
       ${(a.body || []).map((p) => `<p>${esc(p)}</p>`).join('')}
     </article>
   </section>`;
@@ -1338,24 +1346,22 @@ export function tnMatrixPage(item) {
   <section class="section">
     <div class="wrap split">
       <div data-reveal>
-        <span class="eyebrow">Local delivery</span>
+        <span class="eyebrow">${esc(item.cityTag || 'Local delivery')}</span>
         <h2>${esc(item.serviceName)} tailored for ${esc(item.cityName)}</h2>
         <p>${esc(item.overview)}</p>
         <p><strong>Key sectors served:</strong> ${esc(item.industries)}.</p>
+        ${item.timeline ? `<p><strong>Typical turnaround:</strong> ${esc(item.timeline)}.</p>` : ''}
         <p><strong>Headquarters:</strong> ${esc(COMPANY.address)} · ${esc(COMPANY.phone)}</p>
         <div class="actions">
           <a class="btn btn-primary" href="${item.serviceHref}">View full ${esc(item.serviceName)} scope ${icon('arrow', 17)}</a>
+          ${item.parentHref ? `<a class="btn btn-outline" href="${item.parentHref}">Core practice area</a>` : ''}
         </div>
       </div>
       <div class="panel" data-reveal>
-        <span class="eyebrow">Why choose Thathvamasi</span>
-        <h3>Built for ${esc(item.cityName)} businesses</h3>
-        ${ticks([
-          `Dedicated Coimbatore & Tamil Nadu compliance/engineering team`,
-          `Written scope, transparent pricing & clear turnaround before starting`,
-          `Connected technology, tax compliance & marketing under one roof`,
-          `Direct phone & WhatsApp support (${COMPANY.phone})`
-        ])}
+        <span class="eyebrow">Scope &amp; checklist</span>
+        <h3>${esc(item.serviceName)} in ${esc(item.cityName)}</h3>
+        ${item.docs?.length ? `<p><strong>Documents required:</strong></p>${ticks(item.docs)}` : ''}
+        ${item.deliverables?.length ? `<p style="margin-top:14px"><strong>Deliverables included:</strong></p>${ticks(item.deliverables)}` : ''}
       </div>
     </div>
   </section>

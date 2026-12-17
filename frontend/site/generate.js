@@ -58,8 +58,10 @@ function routes() {
       extraSchema: [{
         '@context': 'https://schema.org',
         '@type': 'WebSite',
+        '@id': `${COMPANY.url}/#website`,
         name: COMPANY.name,
-        url: COMPANY.url
+        url: COMPANY.url,
+        publisher: { '@id': `${COMPANY.url}/#organization` }
       }, {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -195,6 +197,13 @@ function routes() {
             operatingSystem: 'Web',
             description: iDesc,
             url: iUrl,
+            featureList: i.highlights.join(', '),
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'INR',
+              availability: 'https://schema.org/InStock',
+              url: iUrl
+            },
             provider: { '@id': `${COMPANY.url}/#organization` }
           }
         : {
@@ -343,6 +352,9 @@ function routes() {
         '@type': 'Article',
         headline: r.h1,
         description: r.metaDescription,
+        image: `${COMPANY.url}/images/stock/studio.webp`,
+        datePublished: '2026-12-17',
+        dateModified: '2026-12-17',
         articleSection: r.group,
         author: { '@id': `${COMPANY.url}/#organization` },
         publisher: { '@id': `${COMPANY.url}/#organization` },
@@ -364,20 +376,35 @@ function routes() {
   }
   for (const tm of TN_MATRIX_PAGES) {
     const tPath = `/tamil-nadu/${tm.slug}.html`;
+    const tmFaqs = [
+      { q: `How does Thathvamasi deliver ${tm.serviceName} in ${tm.cityName}?`, a: `Our Gandipuram, Coimbatore team coordinates onboarding, document checks, filings, or software delivery for ${tm.cityName} clients with dedicated phone, WhatsApp, and scheduled review calls.` },
+      { q: `Can ${tm.industries.split(',')[0]} units in ${tm.cityName} bundle multiple services?`, a: `Yes. Many ${tm.cityName} clients combine GST, TDS, accounting, ROC compliance, and ERP/Payroll software under one monthly retainer.` }
+    ];
     list.push({
       path: tPath, active: 'locations', title: tm.title, description: tm.metaDescription,
       keywords: tm.keywords, sitemapGroup: 'tamil-nadu',
       image: '/images/stock/studio.webp',
       breadcrumbs: [['Home', '/'], ['Tamil Nadu', '/tamil-nadu/'], [tm.cityName, `/tamil-nadu/${tm.citySlug}/`], [tm.serviceName, '']],
-      extraSchema: [{
-        '@context': 'https://schema.org',
-        '@type': 'Service',
-        name: tm.h1,
-        description: tm.metaDescription,
-        areaServed: tm.cityName,
-        provider: { '@id': `${COMPANY.url}/#organization` },
-        url: `${COMPANY.url}${tPath}`
-      }],
+      extraSchema: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: tm.h1,
+          description: tm.metaDescription,
+          areaServed: tm.cityName,
+          provider: { '@id': `${COMPANY.url}/#organization` },
+          url: `${COMPANY.url}${tPath}`
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: tmFaqs.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a }
+          }))
+        }
+      ],
       body: pages.tnMatrixPage(tm)
     });
   }
@@ -386,13 +413,18 @@ function routes() {
     const aDesc = a.metaDescription || a.excerpt;
     const articleSchemas = [{
       '@context': 'https://schema.org',
-      '@type': 'Article',
+      '@type': 'BlogPosting',
       headline: a.title,
       description: aDesc,
       image: `${COMPANY.url}/images/stock/${a.image}.webp`,
       articleSection: a.category,
-      ...(a.date ? { datePublished: a.date, dateModified: a.date } : {}),
-      author: { '@id': `${COMPANY.url}/#organization` },
+      datePublished: a.date || '2026-12-17',
+      dateModified: a.date || '2026-12-17',
+      author: {
+        '@type': 'Organization',
+        name: 'Thathvamasi Advisory & Engineering Team',
+        url: `${COMPANY.url}/about.html`
+      },
       publisher: { '@id': `${COMPANY.url}/#organization` },
       mainEntityOfPage: `${COMPANY.url}${aPath}`
     }];
@@ -430,7 +462,16 @@ function routes() {
         '@type': 'JobPosting',
         title: r.title,
         description: `${r.summary} ${r.overview}`,
+        datePosted: '2026-12-12',
+        validThrough: '2027-03-31',
         employmentType: 'FULL_TIME',
+        ...(r.slug === 'sales-marketing-executive' ? {
+          baseSalary: {
+            '@type': 'MonetaryAmount',
+            currency: 'INR',
+            value: { '@type': 'QuantitativeValue', minValue: 20000, maxValue: 25000, unitText: 'MONTH' }
+          }
+        } : {}),
         hiringOrganization: {
           '@type': 'Organization',
           name: COMPANY.legalName,
