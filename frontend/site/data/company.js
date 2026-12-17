@@ -2,7 +2,7 @@ export const COMPANY = {
   name: 'Thathvamasi Business Solutions',
   legalName: 'Thathvamasi Business Solutions Private Limited',
   tagline: 'Business transformation, end to end',
-  url: 'https://thathvamasi.com',
+  url: 'https://tbspltd.com',
   phone: '+91 70101 43762',
   phoneHref: 'tel:+917010143762',
   whatsapp: '917010143762',

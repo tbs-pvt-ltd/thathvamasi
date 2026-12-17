@@ -147,7 +147,8 @@ a:hover > .card-cta .ico, a.card-cta:hover .ico { transform: translateX(4px); }
 .card-no { font-family: var(--display); font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--accent); }
 
 .chip { display: inline-block; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: .82rem; font-weight: 600; color: var(--ink); }
-a.chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+a.chip:hover, button.chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; cursor: pointer; }
+button.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips-center { justify-content: center; max-width: 880px; margin: 0 auto; }
 .chips-lg .chip { padding: 10px 18px; font-size: .92rem; }

@@ -1,10 +1,42 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { COMPANY } from '../data/company.js';
 import { PILLARS, itemHref } from '../data/catalog.js';
 import { icon } from './icons.js';
 import { esc } from './layout.js';
 
-export const img = (name, alt, { eager = false, cls = '' } = {}) =>
-  `<img${cls ? ` class="${cls}"` : ''} src="/images/stock/${name}.webp" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const stockDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/images/stock');
+const dimCache = new Map();
+
+function stockDims(name) {
+  if (dimCache.has(name)) return dimCache.get(name);
+  let dims = null;
+  try {
+    const buf = readFileSync(resolve(stockDir, `${name}.webp`));
+    if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') {
+      const chunk = buf.subarray(12, 16).toString('ascii');
+      if (chunk === 'VP8 ') {
+        dims = [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+      } else if (chunk === 'VP8L') {
+        const b0 = buf[21], b1 = buf[22], b2 = buf[23], b3 = buf[24];
+        dims = [1 + (((b1 & 0x3f) << 8) | b0), 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6))];
+      } else if (chunk === 'VP8X') {
+        dims = [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)];
+      }
+    }
+  } catch {
+    dims = null;
+  }
+  dimCache.set(name, dims);
+  return dims;
+}
+
+export const img = (name, alt, { eager = false, cls = '' } = {}) => {
+  const dims = stockDims(name);
+  const size = dims ? ` width="${dims[0]}" height="${dims[1]}"` : '';
+  return `<img${cls ? ` class="${cls}"` : ''} src="/images/stock/${name}.webp" alt="${esc(alt)}"${size} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+};
 
 export const sectionHead = (eyebrow, title, text = '', align = '') => `
   <div class="sec-head ${align}" data-reveal>

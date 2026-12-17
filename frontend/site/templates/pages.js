@@ -1,8 +1,14 @@
 import { COMPANY, wa } from '../data/company.js';
 import { PILLARS, itemHref, pillarHref } from '../data/catalog.js';
 import { INDUSTRIES, INSIGHTS } from '../data/content.js';
+import { LOCATIONS } from '../data/locations.js';
+import { COIMBATORE_SERVICES } from '../data/coimbatore.js';
+import { GRANULAR_SERVICES } from '../data/granular_services.js';
+import { REFERENCE_PAGES } from '../data/reference_pages.js';
+import { TN_CITY_HUBS, TN_MATRIX_PAGES } from '../data/tn_matrix.js';
 import { CLIENTS } from '../data/clients.js';
 import { DETAILS, BUILD_STAGES } from '../data/details.js';
+import { ITEM_SEO } from '../data/seo_enrich.js';
 import { CAREERS_INTRO, WHY_JOIN, CAREER_ROLES } from '../data/careers.js';
 import { icon } from './icons.js';
 import { esc } from './layout.js';
@@ -14,7 +20,7 @@ const TOTAL = PILLARS.reduce((n, p) => n + p.items.length, 0);
 
 const CATEGORY_TONE = { Transformation: '#7c3aed', Finance: '#059669', Accounting: '#059669', Compliance: '#059669', Marketing: '#db2777', Software: '#2563eb', Technology: '#2563eb' };
 const insightCard = (a) => `
-  <a class="post" href="/insights/${a.slug}.html" style="--c:${CATEGORY_TONE[a.category] || '#2563eb'}" data-reveal>
+  <a class="post" href="/insights/${a.slug}.html" data-cat="${esc(a.category)}" style="--c:${CATEGORY_TONE[a.category] || '#2563eb'}" data-reveal>
     <div class="post-img">${img(a.image, '')}<span class="post-cat">${esc(a.category)}</span></div>
     <div class="post-body">
       <small class="post-meta">${icon('clock', 14)} ${a.read}</small>
@@ -216,7 +222,7 @@ export function home() {
           <span class="proj-tag">Our products</span>
           <h2>${esc(p.name)}</h2>
           <p>${esc(p.intro)}</p>
-          <a class="pill" style="background:var(--btn)" href="${itemHref(PRODUCTS, p)}">Learn more</a>
+          <a class="pill" style="background:var(--btn)" href="${itemHref(PRODUCTS, p)}">Explore ${esc(p.name)}</a>
         </div>
         <div class="proj-card">
           <div class="proj-shots">${photos.map((f, k) => `<figure class="ps${k + 1}">${img(f, '')}</figure>`).join('')}</div>
@@ -251,11 +257,33 @@ ${clientsSection()}
     <div class="wrap">
       <div class="blog-head" data-reveal>
         <div><span class="blog-kicker">Insights</span><h2 class="blog-title">Ideas to grow your business</h2></div>
-        <a class="blog-all" href="/insights.html">View all articles ${icon('arrow', 16)}</a>
+        <a class="blog-all" href="/insights.html">View all ${INSIGHTS.length} guides ${icon('arrow', 16)}</a>
       </div>
-      <div class="grid grid-3">${INSIGHTS.map(insightCard).join('')}</div>
+      <div class="grid grid-3">${INSIGHTS.slice(0, 3).map(insightCard).join('')}</div>
     </div>
   </section>
+
+  <section class="section section-tint">
+    <div class="wrap">
+      ${sectionHead('Coimbatore headquarters', 'Dedicated services in <em>Coimbatore &amp; Tamil Nadu</em>', 'Walk into our Gandipuram, Coimbatore office or schedule an on-site consultation across Peelamedu, Saravanampatti, Kurichi SIDCO, and Tiruppur.')}
+      <div class="chips chips-lg" data-reveal style="margin-bottom:22px">
+        ${COIMBATORE_SERVICES.map((c) => `<a class="chip" href="/coimbatore/${c.slug}.html">${esc(c.serviceName)}</a>`).join('')}
+        <a class="chip" href="/coimbatore/">All Coimbatore services &rarr;</a>
+      </div>
+      <div class="chips" data-reveal>
+        ${LOCATIONS.slice(0, 18).map((l) => `<a class="chip" href="/locations/${l.slug}.html">${esc(l.city)}</a>`).join('')}
+        <a class="chip" href="/locations/">All ${LOCATIONS.length} Tamil Nadu &amp; India hubs &rarr;</a>
+        <a class="chip" href="/tamil-nadu/">Browse ${TN_MATRIX_PAGES.length} local service pages &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  ${faqs([
+    { q: 'What services does Thathvamasi Business Solutions provide?', a: 'We combine custom software, websites, mobile apps, Cloud/DevOps, and AI automation; digital marketing (SEO, Google/Meta ads, social media, branding); accounting, GST, TDS, MCA/ROC, EPF/ESI, trademark, and Virtual CFO advisory; plus Payroll, ERP, and CRM software products.' },
+    { q: 'Do you work with businesses outside Coimbatore?', a: 'Yes. While our headquarters is in Gandipuram, Coimbatore, we serve startups, MSMEs, and enterprises across Chennai, Tiruppur, Erode, Salem, Madurai, Hosur, Trichy, Bengaluru, Hyderabad, Mumbai, and Delhi NCR.' },
+    { q: 'Can we start with one service like GST filing, company registration, or SEO?', a: 'Yes. Most clients start with one urgent need—such as Private Limited/LLP registration, monthly GST returns, ERP setup, or SEO—and expand into connected practices over time.' },
+    { q: 'How quickly can we get a proposal or product demo?', a: 'Send an enquiry or call +91 70101 43762. We discuss your requirement and share a clear written scope, timeline, and pricing before work begins.' }
+  ], 'Common questions about working with us')}
 
   ${talk()}`;
 }
@@ -333,6 +361,44 @@ export function itemPage(p, item) {
   const isProduct = p.key === 'products';
   const key = `${p.key}/${item.slug}`;
   const info = DETAILS[item.slug];
+  const seo = ITEM_SEO[item.slug];
+  const seoBlock = seo ? `
+  <section class="section section-tint">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">${esc(p.name)} · Overview</span>
+        <h2>${esc(seo.overviewHeading)}</h2>
+        ${seo.overviewParagraphs.map((para) => `<p>${esc(para)}</p>`).join('')}
+        ${seo.timeline ? `<p><strong>Typical turnaround:</strong> ${esc(seo.timeline)}</p>` : ''}
+        ${seo.relatedInsights?.length ? `
+        <div class="tools" style="margin-top:22px">
+          <h3>Helpful guides &amp; checklists</h3>
+          <div class="chips">${seo.relatedInsights.map(([label, href]) => `<a class="chip" href="${href}">${esc(label)}</a>`).join('')}</div>
+        </div>` : ''}
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Checklist</span>
+        <h3>${esc(seo.checklistHeading)}</h3>
+        ${ticks(seo.checklist)}
+        <div class="actions">
+          <a class="btn btn-primary" href="/contact.html?service=${key}">${isProduct ? 'Book a product demo' : 'Discuss your requirement'} ${icon('arrow', 17)}</a>
+        </div>
+      </div>
+    </div>
+    ${seo.comparison ? `
+    <div class="wrap career-table-wrap" data-reveal>
+      <div class="sec-head">
+        <span class="eyebrow">Comparison</span>
+        <h3>${esc(seo.comparison.heading)}</h3>
+      </div>
+      <div class="career-scroll">
+        <table class="career-table">
+          <thead><tr>${seo.comparison.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>${seo.comparison.rows.map((row) => `<tr>${row.map((cell, idx) => idx === 0 ? `<td><strong>${esc(cell)}</strong></td>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>` : ''}
+  </section>` : '';
 
   return `
   ${pageHero({
@@ -342,6 +408,7 @@ export function itemPage(p, item) {
     actions: heroActions(key, isProduct ? 'Request a demo' : 'Get a proposal')
   })}
   <div class="highlight-strip"><div class="wrap">${item.highlights.map((h) => `<span>${icon('tick', 18)} ${esc(h)}</span>`).join('')}</div></div>
+  ${seoBlock}
 
   <section class="section">
     <div class="wrap">
@@ -401,7 +468,7 @@ export function industriesPage() {
     text: 'Different industries leak time and money in different places. Here is where we would look first in yours.',
     photo: 'hero'
   })}
-  <section class="section"><div class="wrap"><div class="grid grid-4">${INDUSTRIES.map(industryCard).join('')}</div></div></section>
+  <section class="section"><div class="wrap"><h2 class="sr-only">Industries we serve</h2><div class="grid grid-4">${INDUSTRIES.map(industryCard).join('')}</div></div></section>
   ${processSteps()}
   ${talk()}`;
 }
@@ -798,14 +865,19 @@ export function contactPage() {
 
 /* ---------------------------------------------------------------- Insights */
 export function insightsPage() {
+  const categories = ['All', ...new Set(INSIGHTS.map((a) => a.category))];
   return `
   ${pageHero({
     crumbs: [['Home', '/'], ['Insights']], eyebrow: 'Insights',
     title: 'Notes on running a better business',
-    text: 'Short, practical writing on transformation, finance and growth.'
+    text: `${INSIGHTS.length} practical guides on GST, company registration, ROC compliance, audits, software, ERP, and growth.`
   })}
   <section class="section">
     <div class="wrap">
+      <h2 class="sr-only">All articles</h2>
+      <div class="chips" style="margin-bottom:28px" data-insight-filters role="group" aria-label="Filter insights by category">
+        ${categories.map((c, idx) => `<button type="button" class="chip" data-filter="${esc(c)}" aria-pressed="${idx === 0}">${esc(c)}</button>`).join('')}
+      </div>
       <div class="grid grid-3" data-post-grid>${INSIGHTS.map(insightCard).join('')}</div>
       <article class="article live-article" data-live-article hidden></article>
     </div>
@@ -814,18 +886,56 @@ export function insightsPage() {
 }
 
 export function articlePage(a) {
-  return `
-  ${pageHero({
-    crumbs: [['Home', '/'], ['Insights', '/insights.html'], [a.category]], eyebrow: `${a.category} · ${a.read}`,
-    title: a.title, text: a.excerpt
-  })}
+  const sections = a.sections || [];
+  const renderSection = (s, n) => `
+      <h2 id="s${n + 1}">${esc(s.heading)}</h2>
+      ${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}
+      ${s.bullets ? `<ul>${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+      ${s.table ? `
+      <div class="career-scroll">
+        <table class="career-table">
+          <thead><tr>${s.table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>${s.table.rows.map((row) => `<tr>${row.map((cell, idx) => idx === 0 ? `<td><strong>${esc(cell)}</strong></td>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>` : ''}`;
+
+  const bodyHtml = sections.length
+    ? `
+  <section class="section">
+    <div class="wrap legal">
+      <nav class="toc" aria-label="On this page">
+        <b>On this page</b>
+        <ol>${sections.map((s, n) => `<li><a href="#s${n + 1}">${esc(s.heading)}</a></li>`).join('')}</ol>
+        ${a.relatedServices ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><b>Related services</b><div class="chips" style="margin-top:8px">${a.relatedServices.map(([label, href]) => `<a class="chip" href="${href}">${esc(label)}</a>`).join('')}</div></div>` : ''}
+      </nav>
+      <article class="article">
+        ${img(a.image, a.title, { cls: 'article-img', eager: true })}
+        ${sections.map(renderSection).join('')}
+      </article>
+    </div>
+  </section>`
+    : `
   <section class="section">
     <article class="wrap article">
-      ${img(a.image, '', { cls: 'article-img' })}
-      ${a.body.map((p) => `<p>${esc(p)}</p>`).join('')}
+      ${img(a.image, a.title, { cls: 'article-img', eager: true })}
+      ${(a.body || []).map((p) => `<p>${esc(p)}</p>`).join('')}
     </article>
-  </section>
-  <section class="section section-tint"><div class="wrap">${sectionHead('Read next', 'More insights')}<div class="grid grid-3">${INSIGHTS.filter((x) => x !== a).map(insightCard).join('')}</div></div></section>
+  </section>`;
+
+  const relatedPosts = [
+    ...INSIGHTS.filter((x) => x !== a && x.category === a.category),
+    ...INSIGHTS.filter((x) => x !== a && x.category !== a.category)
+  ].slice(0, 3);
+
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Insights', '/insights.html'], [a.category]],
+    eyebrow: `${a.category} · ${a.read}${a.date ? ` · ${a.date}` : ''}`,
+    title: a.title, text: a.excerpt
+  })}
+  ${bodyHtml}
+  ${a.faqs?.length ? faqs(a.faqs, 'Frequently asked questions') : ''}
+  <section class="section section-tint"><div class="wrap">${sectionHead('Read next', 'More insights')}<div class="grid grid-3">${relatedPosts.map(insightCard).join('')}</div></div></section>
   ${talk()}`;
 }
 
@@ -836,10 +946,431 @@ export function notFoundPage() {
       <span class="code404">404</span>
       <h1>That page has moved on</h1>
       <p class="lead">We have reorganised the site. Try one of these instead.</p>
+      <h2 class="sr-only">Explore our solutions</h2>
       <div class="actions">
         <a class="btn btn-primary" href="/">Go home</a>
         ${PILLARS.map((p) => `<a class="btn btn-outline" href="${pillarHref(p)}">${p.name}</a>`).join('')}
       </div>
     </div>
   </section>`;
+}
+
+/* --------------------------------------------------------------- Locations */
+export function locationsPage() {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Locations']], eyebrow: 'Locations · Tamil Nadu & India',
+    title: 'Local presence in Coimbatore, service across India',
+    text: 'Explore how we support startups, manufacturers, and service enterprises across Tamil Nadu and India’s major commercial hubs.',
+    photo: 'studio',
+    actions: heroActions('', 'Talk to our team')
+  })}
+  <section class="section">
+    <div class="wrap">
+      ${sectionHead('Cities we serve', 'Select your city or industrial corridor')}
+      <div class="grid grid-3">
+        ${LOCATIONS.map((l) => card({
+          href: `/locations/${l.slug}.html`,
+          iconName: 'pin',
+          title: l.city,
+          text: `${l.region}. ${l.metaDescription}`,
+          cta: `Explore ${l.city}`
+        })).join('')}
+      </div>
+    </div>
+  </section>
+  ${processSteps()}
+  ${talk()}`;
+}
+
+export function locationPage(loc) {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Locations', '/locations/'], [loc.city]],
+    eyebrow: `${loc.city} · ${loc.region}`,
+    title: loc.headline,
+    text: loc.intro,
+    photo: 'studio',
+    actions: heroActions('', `Talk to our ${loc.city} desk`)
+  })}
+  <section class="section">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">Why businesses in ${esc(loc.city)} work with us</span>
+        <h2>Built for ${esc(loc.city)}’s operating realities</h2>
+        <p>${esc(loc.localContext)}</p>
+        <p><strong>Headquarters:</strong> ${esc(COMPANY.address)}<br><strong>Consultation:</strong> ${esc(COMPANY.phone)} (${esc(COMPANY.hours)})</p>
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Key sectors</span>
+        <h3>Industries we support in ${esc(loc.city)}</h3>
+        ${ticks(loc.sectors)}
+      </div>
+    </div>
+  </section>
+  <section class="section section-tint">
+    <div class="wrap">
+      ${sectionHead(`Services in ${esc(loc.city)}`, 'Most requested solutions')}
+      <div class="grid grid-4">
+        ${loc.focusServices.map(([title, href, text]) => card({ href, iconName: 'check', title, text, cta: 'View service' })).join('')}
+      </div>
+    </div>
+  </section>
+  ${faqs(loc.faqs, `Questions from ${esc(loc.city)} clients`)}
+  <section class="section section-tint">
+    <div class="wrap">
+      ${sectionHead('Other locations', 'More cities we serve')}
+      <div class="chips chips-lg">${LOCATIONS.filter((x) => x.slug !== loc.slug).map((x) => `<a class="chip" href="/locations/${x.slug}.html">${esc(x.city)}</a>`).join('')}</div>
+    </div>
+  </section>
+  ${talk()}`;
+}
+
+/* ----------------------------------------------------- Coimbatore Services */
+export function coimbatoreHubPage() {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Coimbatore']],
+    eyebrow: 'Gandipuram · Coimbatore · Tamil Nadu',
+    title: 'Software, GST, Audits, Marketing & ERP in Coimbatore',
+    text: `Headquartered at ${COMPANY.addressShort}, Thathvamasi serves startups, foundries, textile mills, clinics, and SMEs across every Coimbatore industrial corridor.`,
+    photo: 'studio',
+    actions: heroActions('', 'Meet at our Coimbatore office')
+  })}
+  <section class="section">
+    <div class="wrap">
+      ${sectionHead('Coimbatore service desks', 'Choose what you need in Coimbatore')}
+      <div class="grid grid-3">
+        ${COIMBATORE_SERVICES.map((c) => card({
+          href: `/coimbatore/${c.slug}.html`,
+          iconName: 'pin',
+          title: c.serviceName,
+          text: c.metaDescription,
+          cta: 'View Coimbatore guide'
+        })).join('')}
+      </div>
+    </div>
+  </section>
+  ${processSteps()}
+  ${talk()}`;
+}
+
+export function coimbatoreServicePage(cs) {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Coimbatore', '/coimbatore/'], [cs.serviceName]],
+    eyebrow: 'Gandipuram, Coimbatore · Tamil Nadu',
+    title: cs.headline,
+    text: cs.intro,
+    photo: 'studio',
+    actions: heroActions('', 'Book Coimbatore consultation')
+  })}
+  <section class="section">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">Local coverage</span>
+        <h2>Supporting businesses across Coimbatore</h2>
+        <p>Whether you operate in <strong>Gandipuram, Peelamedu, Saravanampatti, RS Puram, Kurichi SIDCO, Ganapathy, or Avinashi Road</strong>, our in-house team handles filings, software delivery, and monthly reviews directly from Coimbatore.</p>
+        <p><strong>Office:</strong> ${esc(COMPANY.address)}<br><strong>Phone / WhatsApp:</strong> ${esc(COMPANY.phone)} (${esc(COMPANY.hours)})</p>
+        <div class="tools" style="margin-top:20px">
+          <h3>Coimbatore clusters we serve</h3>
+          <div class="chips">${cs.targetAreas.map((a) => `<span class="chip">${esc(a)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Checklist</span>
+        <h3>Documents &amp; inputs required</h3>
+        ${ticks(cs.documents)}
+        <div class="actions">
+          <a class="btn btn-primary" href="/contact.html">Schedule Coimbatore call ${icon('arrow', 17)}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section section-tint">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">Deliverables</span>
+        <h2>What our Coimbatore team handles for you</h2>
+        ${ticks(cs.deliverables)}
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Related resources</span>
+        <h3>Service details &amp; local guides</h3>
+        <div class="chips" style="margin-top:14px">
+          ${cs.relatedLinks.map(([label, href]) => `<a class="chip" href="${href}">${esc(label)}</a>`).join('')}
+        </div>
+      </div>
+    </div>
+  </section>
+  ${faqs(cs.faqs, `${cs.serviceName} — FAQs`)}
+  <section class="section section-tint">
+    <div class="wrap">
+      ${sectionHead('More in Coimbatore', 'Explore all Coimbatore services')}
+      <div class="chips chips-lg">${COIMBATORE_SERVICES.filter((x) => x.slug !== cs.slug).map((x) => `<a class="chip" href="/coimbatore/${x.slug}.html">${esc(x.serviceName)}</a>`).join('')}</div>
+    </div>
+  </section>
+  ${talk()}`;
+}
+
+/* --------------------------------------------- Granular Standalone Services */
+export function granularHubPage() {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Services Guide']],
+    eyebrow: `${GRANULAR_SERVICES.length} Specialised Services`,
+    title: 'Complete Directory of Compliance, Software & Growth Services',
+    text: 'Dedicated guides, document checklists, timelines, and FAQs for every filing, amendment, audit, software build, ERP module, and marketing service.',
+    photo: 'studio',
+    actions: heroActions('', 'Talk to a specialist')
+  })}
+  <section class="section">
+    <div class="wrap">
+      ${sectionHead('Browse by service', 'All specialised offerings')}
+      <div class="grid grid-3">
+        ${GRANULAR_SERVICES.map((gs) => card({
+          href: `/services-guide/${gs.slug}.html`,
+          iconName: 'check',
+          title: gs.name,
+          text: gs.desc,
+          cta: 'View checklist'
+        })).join('')}
+      </div>
+    </div>
+  </section>
+  ${talk()}`;
+}
+
+export function granularServicePage(gs) {
+  const siblings = GRANULAR_SERVICES.filter((x) => x.slug !== gs.slug && x.parentHref === gs.parentHref).slice(0, 6);
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], [gs.parentName, gs.parentHref], [gs.name]],
+    eyebrow: `${gs.parentName} · Coimbatore & Tamil Nadu`,
+    title: gs.name,
+    text: gs.desc,
+    photo: 'studio',
+    actions: heroActions('', `Enquire for ${gs.name}`)
+  })}
+  <section class="section">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">Overview</span>
+        <h2>How ${esc(gs.name)} works with Thathvamasi</h2>
+        <p>${esc(gs.overview)}</p>
+        <p><strong>Typical turnaround:</strong> ${esc(gs.timeline)}</p>
+        <p><strong>Coimbatore Desk:</strong> ${esc(COMPANY.addressShort)} · ${esc(COMPANY.phone)}</p>
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Required inputs</span>
+        <h3>Documents &amp; details needed</h3>
+        ${ticks(gs.docs)}
+      </div>
+    </div>
+  </section>
+  <section class="section section-tint">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">Deliverables</span>
+        <h2>What you receive</h2>
+        ${ticks(gs.deliverables)}
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Parent practice</span>
+        <h3>Explore ${esc(gs.parentName)} &amp; related services</h3>
+        <div class="chips" style="margin-top:14px">
+          <a class="chip" href="${gs.parentHref}">${esc(gs.parentName)}</a>
+          <a class="chip" href="/services-guide/">All ${GRANULAR_SERVICES.length} specialised services</a>
+          ${siblings.map((s) => `<a class="chip" href="/services-guide/${s.slug}.html">${esc(s.name)}</a>`).join('')}
+        </div>
+      </div>
+    </div>
+  </section>
+  ${faqs([...gs.faqs, { q: 'Can our Coimbatore team handle this remotely across Tamil Nadu?', a: 'Yes. We coordinate document collection, digital filings, and review calls seamlessly across Coimbatore and all Tamil Nadu districts.' }], `${gs.name} — FAQs`)}
+  ${talk()}`;
+}
+
+/* ------------------------------------------- Statutory Reference Directory */
+export function referenceHubPage() {
+  const groups = ['All', ...new Set(REFERENCE_PAGES.map((r) => r.group))];
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Reference Directory']],
+    eyebrow: `${REFERENCE_PAGES.length} Statutory Codes & Forms`,
+    title: 'NIC-2008 Codes, GST Forms/HSN/SAC, MCA ROC & TDS Reference',
+    text: 'Quick-reference directory of MCA NIC codes, GST returns & HSN/SAC headings, ROC forms, and Income Tax/TDS compliance sections.',
+    photo: 'studio',
+    actions: heroActions('', 'Get compliance help')
+  })}
+  <section class="section">
+    <div class="wrap">
+      <h2 class="sr-only">All statutory reference pages</h2>
+      <div class="chips" style="margin-bottom:28px" data-insight-filters role="group" aria-label="Filter reference codes">
+        ${groups.map((grp, idx) => `<button type="button" class="chip" data-filter="${esc(grp)}" aria-pressed="${idx === 0}">${esc(grp)}</button>`).join('')}
+      </div>
+      <div class="grid grid-3" data-post-grid>
+        ${REFERENCE_PAGES.map((r) => `
+        <a class="card" href="/reference/${r.slug}.html" data-cat="${esc(r.group)}" data-reveal>
+          <span class="eyebrow">${esc(r.group)}</span>
+          <h3>${esc(r.code)}</h3>
+          <p>${esc(r.summary)}</p>
+          <span class="card-cta">View guide ${icon('arrow', 16)}</span>
+        </a>`).join('')}
+      </div>
+    </div>
+  </section>
+  ${talk()}`;
+}
+
+export function referenceDetailPage(ref) {
+  const sameGroup = REFERENCE_PAGES.filter((x) => x.group === ref.group && x.slug !== ref.slug).slice(0, 8);
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Reference', '/reference/'], [ref.code]],
+    eyebrow: `${ref.group} · Reference Guide`,
+    title: ref.h1,
+    text: ref.summary,
+    photo: 'studio',
+    actions: heroActions('', 'Ask our compliance team')
+  })}
+  <section class="section">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">Key details</span>
+        <h2>Filing &amp; compliance guidance</h2>
+        ${ref.guidance.map((p) => `<p>${esc(p)}</p>`).join('')}
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Summary</span>
+        <h3>Quick specification</h3>
+        <dl class="career-meta" style="margin-top:12px">
+          ${ref.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+        </dl>
+      </div>
+    </div>
+  </section>
+  <section class="section section-tint">
+    <div class="wrap">
+      ${sectionHead('Related services & codes', 'Take the next step')}
+      <div class="chips chips-lg" style="margin-bottom:22px">
+        ${ref.links.map(([label, href]) => `<a class="chip" href="${href}">${esc(label)}</a>`).join('')}
+        <a class="chip" href="/reference/">All ${REFERENCE_PAGES.length} codes &amp; forms</a>
+      </div>
+      <div class="chips">
+        ${sameGroup.map((x) => `<a class="chip" href="/reference/${x.slug}.html">${esc(x.code)}</a>`).join('')}
+      </div>
+    </div>
+  </section>
+  ${talk()}`;
+}
+
+/* ------------------------------------------- Tamil Nadu Service x City Hub */
+export function tnHubPage() {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Tamil Nadu Directory']],
+    eyebrow: `${TN_MATRIX_PAGES.length} Local Service Pages · ${TN_CITY_HUBS.length} Hubs`,
+    title: 'Software, GST, ROC, Audit & Marketing Across Tamil Nadu',
+    text: 'Select your city or Coimbatore industrial corridor to view all 42 dedicated compliance, software, ERP, and marketing service pages.',
+    photo: 'studio',
+    actions: heroActions('', 'Talk to our Tamil Nadu team')
+  })}
+  <section class="section">
+    <div class="wrap">
+      ${sectionHead('Tamil Nadu & regional hubs', 'Select a city or Coimbatore corridor')}
+      <div class="grid grid-3">
+        ${TN_CITY_HUBS.map((c) => card({
+          href: `/tamil-nadu/${c.citySlug}/`,
+          iconName: 'pin',
+          title: c.cityName,
+          text: `${c.region} — ${c.items.length} dedicated local services for businesses in ${c.cityName}.`,
+          cta: `Explore ${c.cityName}`
+        })).join('')}
+      </div>
+    </div>
+  </section>
+  ${talk()}`;
+}
+
+export function tnCityHubPage(hub) {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Tamil Nadu', '/tamil-nadu/'], [hub.cityName]],
+    eyebrow: `${hub.cityName} · ${hub.region}`,
+    title: `All Business Services in ${hub.cityName}`,
+    text: hub.metaDescription,
+    photo: 'studio',
+    actions: heroActions('', `Talk to our ${hub.cityName} desk`)
+  })}
+  <section class="section">
+    <div class="wrap">
+      ${sectionHead(`${hub.items.length} local guides`, `Compliance, Software & Growth in ${esc(hub.cityName)}`)}
+      <div class="grid grid-3">
+        ${hub.items.map((it) => card({
+          href: `/tamil-nadu/${it.slug}.html`,
+          iconName: 'check',
+          title: `${it.serviceName} in ${hub.cityName}`,
+          text: `Documents, timelines, and local delivery details for ${it.serviceName} in ${hub.cityName}.`,
+          cta: 'View guide'
+        })).join('')}
+      </div>
+    </div>
+  </section>
+  ${talk()}`;
+}
+
+export function tnMatrixPage(item) {
+  const sameCity = TN_MATRIX_PAGES.filter((x) => x.citySlug === item.citySlug && x.slug !== item.slug).slice(0, 8);
+  const sameService = TN_MATRIX_PAGES.filter((x) => x.serviceSlug === item.serviceSlug && x.slug !== item.slug).slice(0, 8);
+  const localFaqs = [
+    { q: `How does Thathvamasi deliver ${item.serviceName} in ${item.cityName}?`, a: `Our Gandipuram, Coimbatore team coordinates onboarding, document checks, filings, or software delivery for ${item.cityName} clients with dedicated phone, WhatsApp, and scheduled review calls.` },
+    { q: `Can ${item.industries.split(',')[0]} units in ${item.cityName} bundle multiple services?`, a: `Yes. Many ${item.cityName} clients combine GST, TDS, accounting, ROC compliance, and ERP/Payroll software under one monthly retainer.` }
+  ];
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Tamil Nadu', '/tamil-nadu/'], [item.cityName, `/tamil-nadu/${item.citySlug}/`], [item.serviceName]],
+    eyebrow: `${item.cityName} · ${item.cityTag}`,
+    title: item.h1,
+    text: item.intro,
+    photo: 'studio',
+    actions: heroActions('', `Get ${item.serviceName} in ${item.cityName}`)
+  })}
+  <section class="section">
+    <div class="wrap split">
+      <div data-reveal>
+        <span class="eyebrow">Local delivery</span>
+        <h2>${esc(item.serviceName)} tailored for ${esc(item.cityName)}</h2>
+        <p>${esc(item.overview)}</p>
+        <p><strong>Key sectors served:</strong> ${esc(item.industries)}.</p>
+        <p><strong>Headquarters:</strong> ${esc(COMPANY.address)} · ${esc(COMPANY.phone)}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="${item.serviceHref}">View full ${esc(item.serviceName)} scope ${icon('arrow', 17)}</a>
+        </div>
+      </div>
+      <div class="panel" data-reveal>
+        <span class="eyebrow">Why choose Thathvamasi</span>
+        <h3>Built for ${esc(item.cityName)} businesses</h3>
+        ${ticks([
+          `Dedicated Coimbatore & Tamil Nadu compliance/engineering team`,
+          `Written scope, transparent pricing & clear turnaround before starting`,
+          `Connected technology, tax compliance & marketing under one roof`,
+          `Direct phone & WhatsApp support (${COMPANY.phone})`
+        ])}
+      </div>
+    </div>
+  </section>
+  ${faqs(localFaqs, `${item.serviceName} in ${item.cityName} — FAQs`)}
+  <section class="section section-tint">
+    <div class="wrap">
+      ${sectionHead('Explore further', `More services in ${esc(item.cityName)} & nearby Tamil Nadu cities`)}
+      <div class="chips" style="margin-bottom:18px">
+        ${sameCity.map((x) => `<a class="chip" href="/tamil-nadu/${x.slug}.html">${esc(x.serviceName)}</a>`).join('')}
+      </div>
+      <div class="chips">
+        ${sameService.map((x) => `<a class="chip" href="/tamil-nadu/${x.slug}.html">${esc(item.serviceName)} in ${esc(x.cityName)}</a>`).join('')}
+        <a class="chip" href="/tamil-nadu/">All ${TN_MATRIX_PAGES.length} Tamil Nadu pages</a>
+      </div>
+    </div>
+  </section>
+  ${talk()}`;
 }

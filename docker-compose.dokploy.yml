@@ -45,7 +45,7 @@ services:
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-thathvamasi_super_secret_jwt_signing_key_prod_2026}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@tbspltd.com}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
-      - CORS_ORIGINS=["https://${DOMAIN:-thathvamasi.com}", "http://${DOMAIN:-thathvamasi.com}", "http://localhost"]
+      - CORS_ORIGINS=["https://${DOMAIN:-tbspltd.com}", "http://${DOMAIN:-tbspltd.com}", "https://www.${DOMAIN:-tbspltd.com}", "http://localhost"]
     volumes:
       - backend_uploads:/app/app/static/uploads
     networks:
@@ -62,7 +62,7 @@ services:
       dockerfile: Dockerfile
       args:
         - VITE_API_ENDPOINT=/api
-        - VITE_SITE_URL=https://${DOMAIN:-thathvamasi.com}
+        - VITE_SITE_URL=https://${DOMAIN:-tbspltd.com}
     container_name: thathvamasi-frontend
     restart: unless-stopped
     depends_on:

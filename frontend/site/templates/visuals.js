@@ -28,7 +28,7 @@ export const ecosystem = () => {
   return `
   <div class="eco" data-reveal>
     <div class="eco-side">${left.map(node).join('')}</div>
-    <div class="eco-hub"><img src="/images/web/mark.webp" alt="" width="64"><b>Your business</b><small>One connected record</small></div>
+    <div class="eco-hub"><img src="/images/web/mark.webp" alt="" width="64" height="72"><b>Your business</b><small>One connected record</small></div>
     <div class="eco-side">${right.map(node).join('')}</div>
   </div>`;
 };

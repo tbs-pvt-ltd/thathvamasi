@@ -347,6 +347,23 @@ function smoothScroll() {
   window.lenis = new Lenis({ autoRaf: true, anchors: { offset: -70 }, prevent: (node) => node.classList?.contains('drawer') });
 }
 
+function insightFilters() {
+  const bar = $('[data-insight-filters]');
+  const grid = $('[data-post-grid]');
+  if (!bar || !grid) return;
+  const buttons = $$('button[data-filter]', bar);
+  const cards = () => $$('[data-cat]', grid);
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      cards().forEach((card) => {
+        card.hidden = cat !== 'All' && card.dataset.cat !== cat;
+      });
+    });
+  });
+}
+
 navigation();
 reveal();
 tabs();
@@ -354,5 +371,6 @@ motion();
 slider();
 contactForms();
 careerForms();
+insightFilters();
 liveInsights();
 smoothScroll();
