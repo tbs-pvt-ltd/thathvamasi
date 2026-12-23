@@ -1426,7 +1426,7 @@ export function pdfToExcelPage() {
             'Reversal &amp; Dr/Cr column check against running balance',
             'Supports both Standard deposit &amp; Overdraft / CC accounts',
             'Live Excel =SUM() formulas on Debit &amp; Credit TOTAL row',
-            'Zero files stored — processed ephemerally &amp; deleted immediately'
+            'Saved securely for admin review &amp; re-download in the Admin Console'
           ])}
         </div>
       </div>

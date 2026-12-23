@@ -43,6 +43,7 @@ from app.models.blog_model import (
 )
 from app.models.contact_model import ContactEnquiry, CareerResumeFile
 from app.models.followup_model import FollowUpLog
+from app.models.tools_model import PdfConversionLog
 from app.models.db_mixins import (
     TimestampMixin,
     UUIDMixin,
@@ -88,6 +89,8 @@ __all__ = [
     # Contact
     "ContactEnquiry",
     "CareerResumeFile",
+    # Tools
+    "PdfConversionLog",
     # Mixins
     "TimestampMixin",
     "UUIDMixin",

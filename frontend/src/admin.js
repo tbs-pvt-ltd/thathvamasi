@@ -7,6 +7,7 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
 let enquiries = [];
+let pdfConversions = [];
 let activePreviewToken = 0;
 let activePreviewUrl = null;
 let activePreviewBlob = null;
@@ -169,6 +170,7 @@ function showView(name) {
 }
 
 function openDetail(e) {
+  $('#replyEmail').hidden = false;
   $('#detailName').textContent = e.name;
   $('#detailList').replaceChildren(
     ...[['Email', e.email], ['Phone', e.mobile], ['Interested in', e.subject], ['Received', e.date]]
@@ -191,6 +193,7 @@ function openDetail(e) {
   if (resumeMatch) {
     const filename = (fileMatch?.[1] || resumeMatch[1].split('/').pop() || 'resume.pdf').trim();
     dlBtn.hidden = false;
+    dlBtn.textContent = 'Download resume';
     dlBtn.onclick = async () => {
       dlBtn.disabled = true;
       const res = await Api.downloadResume(resumeMatch[1], filename, activePreviewBlob);
@@ -266,13 +269,94 @@ function renderOverview() {
   select.value = counts.has(current) ? current : '';
 }
 
+function renderPdfTable() {
+  $('#pdfConvBadge').textContent = pdfConversions.length;
+  $('#kpiPdfTotal').textContent = pdfConversions.length;
+  $('#kpiPdfBalanced').textContent = pdfConversions.filter((p) => p.status === 'balanced').length;
+  $('#kpiPdfIssues').textContent = pdfConversions.filter((p) => p.status !== 'balanced').length;
+
+  const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const rows = pdfConversions.map((p) => {
+    const pdfBtn = el('button', { type: 'button', className: 'button small', textContent: 'View PDF' });
+    pdfBtn.addEventListener('click', () => openPdfConversion(p));
+    const actions = [pdfBtn];
+    if (p.has_xlsx) {
+      const xlBtn = el('button', { type: 'button', className: 'button small', textContent: 'Excel' });
+      xlBtn.addEventListener('click', async () => {
+        xlBtn.disabled = true;
+        const res = await Api.downloadResume(`/api/tools/pdf-conversions/${p.id}/xlsx`, p.output_filename);
+        xlBtn.disabled = false;
+        if (!res.ok) toast(resumeErrorMessage(res.status), 'error');
+      });
+      actions.push(xlBtn);
+    }
+    const statusTag = el('span', { className: 'tag', textContent: p.status.toUpperCase() });
+    if (p.status === 'balanced') { statusTag.style.background = '#e3f9ec'; statusTag.style.color = '#14684d'; }
+    else { statusTag.style.background = '#fdeaea'; statusTag.style.color = '#a32f2b'; }
+    return el('tr', {},
+      el('td', {}, el('strong', { textContent: p.original_filename }), el('small', { textContent: `${Math.max(1, Math.round((p.file_size || 0) / 1024))} KB` })),
+      el('td', { textContent: p.strategy }),
+      el('td', { textContent: String(p.num_transactions) }),
+      el('td', {}, statusTag),
+      el('td', { textContent: p.status === 'failed' ? '—' : fmt(p.balance_variance) }),
+      el('td', { textContent: p.date }),
+      el('td', {}, el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, ...actions)));
+  });
+  $('#pdfRows').replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colSpan: 7, className: 'empty', textContent: 'No PDF conversions recorded yet.' }))]));
+}
+
+function openPdfConversion(p) {
+  const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $('#detailName').textContent = p.original_filename;
+  $('#detailList').replaceChildren(
+    ...[
+      ['Status', p.status.toUpperCase()],
+      ['Parser', p.strategy],
+      ['Transactions', String(p.num_transactions)],
+      ['Opening Bal.', fmt(p.opening_balance)],
+      ['Total Debits', fmt(p.sum_debits)],
+      ['Total Credits', fmt(p.sum_credits)],
+      ['Closing Bal.', fmt(p.closing_balance)],
+      ['Variance', fmt(p.balance_variance)],
+      ['Received', p.date]
+    ].flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v || '—' })])
+  );
+  $('#detailMessage').textContent = p.error_message || `Output file: ${p.output_filename} (Worksheet: Bank Details)`;
+  $('#replyEmail').hidden = true;
+  $('#replyWhatsApp').hidden = true;
+
+  clearPreview();
+  const pdfRef = `/api/tools/pdf-conversions/${p.id}/pdf`;
+  const dlBtn = $('#downloadResume');
+  dlBtn.hidden = false;
+  dlBtn.textContent = 'Download PDF';
+  dlBtn.onclick = async () => {
+    dlBtn.disabled = true;
+    const res = await Api.downloadResume(pdfRef, p.original_filename, activePreviewBlob);
+    dlBtn.disabled = false;
+    if (!res.ok) toast(resumeErrorMessage(res.status), 'error');
+  };
+  $('#docPreview').hidden = false;
+  const dialog = $('#detail');
+  dialog.classList.add('has-doc');
+  loadResumePreview(pdfRef, p.original_filename);
+  dialog.showModal();
+  dialog.focus({ preventScroll: true });
+  dialog.scrollTop = 0;
+}
+
 async function load() {
-  const data = await Api.getEnquiries();
+  const [data, pdfs] = await Promise.all([Api.getEnquiries(), Api.getPdfConversions()]);
   $('#loadError').hidden = data !== null;
-  if (data === null) return;
-  enquiries = data;
-  renderOverview();
-  renderTable();
+  if (data !== null) {
+    enquiries = data;
+    renderOverview();
+    renderTable();
+  }
+  if (pdfs !== null) {
+    pdfConversions = pdfs;
+    renderPdfTable();
+  }
 }
 
 function showApp(user) {
@@ -291,6 +375,7 @@ $$('[data-view]').forEach((b) => b.addEventListener('click', () => showView(b.da
 $('#search').addEventListener('input', renderTable);
 $('#areaFilter').addEventListener('change', renderTable);
 $('#refreshBtn').addEventListener('click', load);
+$('#refreshPdfsBtn').addEventListener('click', load);
 $('#retryBtn').addEventListener('click', load);
 $('#closeDetail').addEventListener('click', () => $('#detail').close());
 $('#detail').addEventListener('close', clearPreview);
@@ -325,6 +410,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
 $('#logoutBtn').addEventListener('click', async () => {
   await Api.logout();
   enquiries = [];
+  pdfConversions = [];
   showView('overview');
   showLogin();
 });

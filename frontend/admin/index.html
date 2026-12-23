@@ -37,6 +37,7 @@
       <nav>
         <button type="button" data-view="overview" aria-current="page">Overview</button>
         <button type="button" data-view="enquiries">Enquiries <span id="enquiryBadge">0</span></button>
+        <button type="button" data-view="pdfs">PDF conversions <span id="pdfConvBadge">0</span></button>
         <button type="button" data-view="publish">Publish insight</button>
       </nav>
       <div class="side-foot">
@@ -73,6 +74,21 @@
           <table>
             <thead><tr><th>From</th><th>Interested in</th><th>Message</th><th>Date</th><th><span class="sr-only">Open</span></th></tr></thead>
             <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-panel="pdfs" hidden>
+        <header><div><h1>PDF conversions</h1><p>Uploaded bank statement PDFs and generated single-sheet Excel files (latest 100).</p></div><button type="button" class="button" id="refreshPdfsBtn">Refresh</button></header>
+        <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div><small>Total PDFs</small><b id="kpiPdfTotal">–</b></div>
+          <div><small>Balanced</small><b id="kpiPdfBalanced">–</b></div>
+          <div><small>Mismatch / Failed</small><b id="kpiPdfIssues">–</b></div>
+        </div>
+        <div class="box table-box">
+          <table>
+            <thead><tr><th>Input PDF</th><th>Strategy</th><th>Rows</th><th>Status</th><th>Variance</th><th>Date</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="pdfRows"></tbody>
           </table>
         </div>
       </section>

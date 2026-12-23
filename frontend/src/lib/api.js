@@ -88,6 +88,11 @@ export const Api = {
     return res.ok && Array.isArray(res.data.data) ? res.data.data : null;
   },
 
+  async getPdfConversions() {
+    const res = await request('/tools/pdf-conversions', { auth: true });
+    return res.ok && Array.isArray(res.data.data) ? res.data.data : null;
+  },
+
   async getInsights() {
     const res = await request('/blogs/');
     return res.ok && Array.isArray(res.data.data) ? res.data.data : [];
