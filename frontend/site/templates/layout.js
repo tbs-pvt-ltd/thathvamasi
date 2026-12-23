@@ -105,6 +105,7 @@ function footer() {
         <a href="/tamil-nadu/">Tamil Nadu</a>
         <a href="/services-guide/">Services Guide</a>
         <a href="/reference/">NIC &amp; Tax Codes</a>
+        <a href="/tools/pdf-to-excel.html">PDF to Excel</a>
         <a href="/locations/">Locations</a>
         <a href="/careers.html">Careers</a>
         <a href="/industries/">Industries</a>

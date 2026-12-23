@@ -1380,3 +1380,89 @@ export function tnMatrixPage(item) {
   </section>
   ${talk()}`;
 }
+
+/* ----------------------------------------------------- Tools: PDF to Excel */
+export function pdfToExcelPage() {
+  return `
+  ${pageHero({
+    crumbs: [['Home', '/'], ['Tools'], ['PDF to Excel']],
+    eyebrow: 'Free utility · Bank Statement Parser',
+    title: 'Convert bank statement PDF to Excel',
+    text: 'Upload a bank statement PDF and download a clean single-worksheet Excel file ("Bank Details") with Date, Transaction Details, Debit, Credit, Balance, live =SUM() totals, and automatic running-balance verification.',
+    photo: 'finance-desk'
+  })}
+  <section class="section">
+    <div class="wrap">
+      <div class="split" style="align-items:start">
+        <div class="panel" data-reveal>
+          <span class="eyebrow">Step 1 · Upload PDF</span>
+          <h2>Select a bank statement PDF</h2>
+          <p style="margin-bottom:18px">Accepts <strong>.pdf files only</strong> (max 15 MB). Multi-strategy extraction handles table, anchored multi-line, word-position, and raw-text statements, then checks the balance chain automatically.</p>
+          <form class="form" id="pdf2xlForm" novalidate>
+            <label class="p2x-drop" for="pdf2xlFile" id="pdf2xlDrop">
+              <input type="file" id="pdf2xlFile" name="file" accept="application/pdf,.pdf" required hidden>
+              <span class="tile" style="margin:0 auto 10px">${icon('file', 24)}</span>
+              <strong id="pdf2xlFileLabel">Click to choose a PDF file or drop it here</strong>
+              <small style="color:var(--muted)">Output: single worksheet named &ldquo;Bank Details&rdquo; (.xlsx)</small>
+            </label>
+            <label class="field">
+              <span>PDF password (optional — only if locked)</span>
+              <input type="password" id="pdf2xlPassword" name="password" placeholder="Leave blank if your PDF has no password" autocomplete="off">
+            </label>
+            <div class="actions" style="margin-top:8px">
+              <button type="submit" class="btn btn-primary" id="pdf2xlSubmit">Convert to Excel ${icon('arrow', 17)}</button>
+              <button type="button" class="btn btn-outline" id="pdf2xlReset" hidden>Clear</button>
+            </div>
+            <p id="pdf2xlError" role="alert" hidden style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#fdeaea;color:#9c2824;font-weight:600;font-size:.92rem"></p>
+          </form>
+        </div>
+
+        <div class="panel" data-reveal>
+          <span class="eyebrow">What you get</span>
+          <h3>Single clean worksheet &mdash; zero clutter</h3>
+          ${ticks([
+            '1st worksheet only: "Bank Details" (Date, Transaction Details, Debit, Credit, Balance)',
+            'Chronological ordering (auto-reverses newest-first bank statements)',
+            'Reversal &amp; Dr/Cr column check against running balance',
+            'Supports both Standard deposit &amp; Overdraft / CC accounts',
+            'Live Excel =SUM() formulas on Debit &amp; Credit TOTAL row',
+            'Zero files stored — processed ephemerally &amp; deleted immediately'
+          ])}
+        </div>
+      </div>
+
+      <div id="pdf2xlResult" hidden style="margin-top:34px">
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px">
+            <div>
+              <span class="eyebrow" id="pdf2xlMeta">Worksheet: Bank Details</span>
+              <h2 id="pdf2xlOutTitle" style="margin-top:4px">Reconciliation Summary</h2>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+              <span id="pdf2xlBadge" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.82rem;letter-spacing:.04em"></span>
+              <button type="button" class="btn btn-primary" id="pdf2xlDownload">Download Excel (.xlsx) ${icon('arrow', 17)}</button>
+            </div>
+          </div>
+
+          <div class="p2x-kpis" id="pdf2xlKpis"></div>
+
+          <div class="p2x-table-wrap">
+            <table class="p2x-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Transaction Details</th>
+                  <th class="num">Debit</th>
+                  <th class="num">Credit</th>
+                  <th class="num">Balance</th>
+                </tr>
+              </thead>
+              <tbody id="pdf2xlRows"></tbody>
+              <tfoot id="pdf2xlFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}

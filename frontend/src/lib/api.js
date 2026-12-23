@@ -36,6 +36,8 @@ export const Api = {
 
   submitCareerApplication: (formData) => request('/contact/career-apply', { method: 'POST', body: formData }),
 
+  convertPdfToExcel: (formData) => request('/tools/pdf-to-excel', { method: 'POST', body: formData }),
+
   async fetchResumeResult(resumeRef, filename = 'resume.pdf') {
     const isExternal = resumeRef.startsWith('http');
     const path = resumeRef.startsWith('/api/') ? resumeRef.slice(4) : resumeRef;

@@ -148,6 +148,25 @@ function routes() {
       body: pages.tnHubPage()
     },
     {
+      path: '/tools/pdf-to-excel.html', title: 'Bank Statement PDF to Excel Converter | Thathvamasi',
+      description: 'Free bank statement PDF to Excel converter outputting a single clean Bank Details worksheet (Date, Details, Debit, Credit, Balance) with automatic balance reconciliation.',
+      keywords: 'bank statement PDF to Excel, PDF to xlsx converter India, bank statement Excel reconciliation, free accounting tool Coimbatore',
+      breadcrumbs: [['Home', '/'], ['Tools', ''], ['PDF to Excel', '']],
+      image: '/images/stock/finance-desk.webp',
+      extraSchema: [{
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Bank Statement PDF to Excel Converter',
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'Web',
+        url: `${COMPANY.url}/tools/pdf-to-excel.html`,
+        description: 'Convert bank statement PDFs into a clean single-worksheet Excel file (Bank Details) with live running-balance reconciliation.',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+        provider: { '@id': `${COMPANY.url}/#organization` }
+      }],
+      body: pages.pdfToExcelPage()
+    },
+    {
       path: '/privacy-policy.html', title: brand('Privacy Policy'),
       description: 'Read how Thathvamasi Business Solutions collects, uses, secures, and protects personal and business information shared through our website.',
       breadcrumbs: [['Home', '/'], ['Privacy Policy', '']],
@@ -512,7 +531,7 @@ export function generate() {
     ['careers', []]
   ]);
   const defaultMod = '2026-12-17';
-  for (const staleDir of ['tamil-nadu', 'coimbatore', 'services-guide', 'reference']) {
+  for (const staleDir of ['tamil-nadu', 'coimbatore', 'services-guide', 'reference', 'tools']) {
     rmSync(resolve(root, staleDir), { recursive: true, force: true });
   }
   for (const route of routes()) {

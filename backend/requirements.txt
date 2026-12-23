@@ -25,6 +25,11 @@ email-validator==2.1.0
 cloudinary==1.37.0
 python-magic==0.4.27
 pillow==10.1.0
+pdfplumber>=0.11.4
+openpyxl>=3.1.5
+pypdfium2>=4.30.0
+pytesseract>=0.3.10
+rapidocr-onnxruntime>=1.4.0
 
 # Email
 python-dotenv==1.0.0

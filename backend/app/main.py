@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Import routes
-from app.api import blogs, auth, contact, tabledine
+from app.api import blogs, auth, contact, tabledine, tools
 from app.core.config import settings
 from app.core.database import init_db, close_db
 from app.core.security import setup_security
@@ -99,6 +99,7 @@ app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(blogs.router, prefix="/api/blogs", tags=["Blogs"])
 app.include_router(contact.router, prefix="/api/contact", tags=["Contact"])
 app.include_router(tabledine.router, prefix="/api/tabledine", tags=["TableDine"])
+app.include_router(tools.router, prefix="/api/tools", tags=["Tools"])
 
 @app.get("/admin", include_in_schema=False)
 @app.get("/admin/", include_in_schema=False)

@@ -364,6 +364,191 @@ function insightFilters() {
   });
 }
 
+function pdfToExcelTool() {
+  const form = $('#pdf2xlForm');
+  if (!form) return;
+  const fileInput = $('#pdf2xlFile');
+  const drop = $('#pdf2xlDrop');
+  const fileLabel = $('#pdf2xlFileLabel');
+  const pwInput = $('#pdf2xlPassword');
+  const submitBtn = $('#pdf2xlSubmit');
+  const resetBtn = $('#pdf2xlReset');
+  const errEl = $('#pdf2xlError');
+  const resultBox = $('#pdf2xlResult');
+  const downloadBtn = $('#pdf2xlDownload');
+  const metaEl = $('#pdf2xlMeta');
+  const outTitle = $('#pdf2xlOutTitle');
+  const badgeEl = $('#pdf2xlBadge');
+  const kpisEl = $('#pdf2xlKpis');
+  const rowsEl = $('#pdf2xlRows');
+  const footEl = $('#pdf2xlFoot');
+
+  let selectedFile = null;
+  let lastPayload = null;
+
+  const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const showError = (msg) => {
+    errEl.textContent = msg;
+    errEl.hidden = !msg;
+  };
+
+  const setFile = (f) => {
+    showError('');
+    if (!f) {
+      selectedFile = null;
+      fileLabel.textContent = 'Click to choose a PDF file or drop it here';
+      resetBtn.hidden = true;
+      return;
+    }
+    if (!f.name.toLowerCase().endsWith('.pdf')) {
+      selectedFile = null;
+      fileLabel.textContent = 'Click to choose a PDF file or drop it here';
+      resetBtn.hidden = true;
+      showError('Only PDF files (.pdf) are supported.');
+      return;
+    }
+    selectedFile = f;
+    fileLabel.textContent = `${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
+    resetBtn.hidden = false;
+  };
+
+  fileInput.addEventListener('change', () => setFile(fileInput.files?.[0] || null));
+
+  ['dragenter', 'dragover'].forEach((ev) => {
+    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+  });
+  ['dragleave', 'drop'].forEach((ev) => {
+    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); });
+  });
+  drop.addEventListener('drop', (e) => {
+    const f = e.dataTransfer?.files?.[0] || null;
+    setFile(f);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    fileInput.value = '';
+    pwInput.value = '';
+    setFile(null);
+    lastPayload = null;
+    resultBox.hidden = true;
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    if (!lastPayload?.xlsx_base64) return;
+    const bin = atob(lastPayload.xlsx_base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const href = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href, download: lastPayload.filename || 'Output_statement.xlsx' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 1500);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showError('');
+    if (!selectedFile) {
+      showError('Please select a PDF bank statement first.');
+      return;
+    }
+    const fd = new FormData();
+    fd.append('file', selectedFile);
+    if (pwInput.value.trim()) fd.append('password', pwInput.value.trim());
+
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Converting…';
+    resultBox.hidden = true;
+
+    const res = await Api.convertPdfToExcel(fd);
+    submitBtn.disabled = false;
+    submitBtn.textContent = origText;
+
+    if (!res.ok || !res.data?.success) {
+      const msg = typeof res.data?.detail === 'string'
+        ? res.data.detail
+        : 'Could not convert this PDF right now. Please try again.';
+      showError(msg);
+      toast(msg, 'error');
+      return;
+    }
+
+    lastPayload = res.data;
+    const rec = res.data.reconciliation;
+    const txns = res.data.transactions || [];
+    metaEl.textContent = `Worksheet: ${res.data.sheet_name} · Parser: ${res.data.strategy} · ${rec.num_transactions} rows`;
+    outTitle.textContent = res.data.filename;
+
+    if (rec.is_balanced) {
+      badgeEl.textContent = 'BALANCED ✓';
+      badgeEl.style.background = '#e3f9ec';
+      badgeEl.style.color = '#14684d';
+    } else {
+      badgeEl.textContent = `MISMATCH (${fmt(rec.balance_variance)})`;
+      badgeEl.style.background = '#fdeaea';
+      badgeEl.style.color = '#a32f2b';
+    }
+
+    const kpis = [
+      ['Opening Balance', fmt(rec.opening_balance)],
+      ['Total Debits', fmt(rec.sum_debits)],
+      ['Total Credits', fmt(rec.sum_credits)],
+      ['Closing Balance', fmt(rec.closing_balance)],
+      ['Variance', fmt(rec.balance_variance)]
+    ];
+    kpisEl.replaceChildren(...kpis.map(([label, val]) => {
+      const card = document.createElement('div');
+      const s = document.createElement('small');
+      s.textContent = label;
+      const b = document.createElement('b');
+      b.textContent = val;
+      card.append(s, b);
+      return card;
+    }));
+
+    rowsEl.replaceChildren(...txns.map((t) => {
+      const tr = document.createElement('tr');
+      const mk = (text, cls = '') => {
+        const td = document.createElement('td');
+        if (cls) td.className = cls;
+        td.textContent = text;
+        return td;
+      };
+      tr.append(
+        mk(t.date || '', 'date'),
+        mk(t.details || ''),
+        mk(t.debit ? fmt(t.debit) : '', 'num'),
+        mk(t.credit ? fmt(t.credit) : '', 'num'),
+        mk(t.balance ? fmt(t.balance) : '', 'num')
+      );
+      return tr;
+    }));
+
+    const tfr = document.createElement('tr');
+    const lbl = document.createElement('td');
+    lbl.colSpan = 2;
+    lbl.textContent = `TOTAL (${rec.num_transactions} transactions — Debit: ${rec.num_debits}, Credit: ${rec.num_credits})`;
+    const tdD = document.createElement('td');
+    tdD.className = 'num';
+    tdD.textContent = fmt(rec.sum_debits);
+    const tdC = document.createElement('td');
+    tdC.className = 'num';
+    tdC.textContent = fmt(rec.sum_credits);
+    const tdB = document.createElement('td');
+    tdB.className = 'num';
+    tdB.textContent = fmt(rec.closing_balance);
+    tfr.append(lbl, tdD, tdC, tdB);
+    footEl.replaceChildren(tfr);
+
+    resultBox.hidden = false;
+    toast(rec.is_balanced ? 'Converted & balanced!' : 'Converted — review balance variance.', rec.is_balanced ? 'ok' : '');
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 navigation();
 reveal();
 tabs();
@@ -373,4 +558,5 @@ contactForms();
 careerForms();
 insightFilters();
 liveInsights();
+pdfToExcelTool();
 smoothScroll();

@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y \
     g++ \
     libmagic1 \
     libpq-dev \
+    tesseract-ocr \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
