@@ -482,14 +482,19 @@ function pdfToExcelTool() {
     metaEl.textContent = `Worksheet: ${res.data.sheet_name} · Parser: ${res.data.strategy} · ${rec.num_transactions} rows`;
     outTitle.textContent = res.data.filename;
 
-    if (rec.is_balanced) {
-      badgeEl.textContent = 'BALANCED ✓';
+    const verified = res.data.verified !== false && rec.is_balanced;
+    const problems = res.data.verification_problems || [];
+    if (verified) {
+      badgeEl.textContent = 'VERIFIED ✓';
       badgeEl.style.background = '#e3f9ec';
       badgeEl.style.color = '#14684d';
     } else {
-      badgeEl.textContent = `MISMATCH (${fmt(rec.balance_variance)})`;
+      badgeEl.textContent = rec.is_balanced ? 'UNVERIFIED — CHECK PDF' : `MISMATCH (${fmt(rec.balance_variance)})`;
       badgeEl.style.background = '#fdeaea';
       badgeEl.style.color = '#a32f2b';
+    }
+    if (problems.length) {
+      showError(`Please double-check with the original PDF: ${problems.join('; ')}`);
     }
 
     const kpis = [

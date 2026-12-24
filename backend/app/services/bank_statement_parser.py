@@ -1177,14 +1177,202 @@ def build_bank_details_xlsx_bytes(transactions: list) -> bytes:
 
 
 # ---------------------------------------------------------------------------
+# Verification: the running balance is the proof that a parse is correct
+# ---------------------------------------------------------------------------
+
+def chain_report(transactions: list, printed: Optional[dict] = None) -> dict:
+    """
+    Check every row against the previous balance (and the statement's own printed
+    totals when available). Returns {"verified", "ratio", "breaks", "problems"}.
+    """
+    pairs = list(zip(transactions, transactions[1:]))
+    has_balance = any(t.get("balance", 0) for t in transactions)
+
+    def bad(sign):
+        return [
+            c for p, c in pairs
+            if abs(p["balance"] + sign * (c["credit"] - c["debit"]) - c["balance"]) >= 0.05
+        ]
+
+    breaks = min(bad(1), bad(-1), key=len)  # -1 = overdraft-style balances
+    problems = []
+    if not pairs or not has_balance:
+        problems.append("no running balance to check the rows against")
+    elif breaks:
+        problems.append(f"{len(breaks)} row(s) do not match the running balance")
+
+    printed = printed or {}
+    if "opening" in printed and has_balance:
+        t = transactions[0]
+        if abs(printed["opening"] + t["credit"] - t["debit"] - t["balance"]) >= 0.05:
+            problems.append(
+                f"first row does not follow from the printed opening balance {printed['opening']:,.2f}"
+            )
+    if "closing" in printed and abs(printed["closing"] - transactions[-1]["balance"]) >= 0.05:
+        problems.append(
+            f"last balance differs from the printed closing balance {printed['closing']:,.2f}"
+        )
+
+    if "debit_count" in printed:
+        for label, key in (("debit", "debit"), ("credit", "credit")):
+            values = [t[key] for t in transactions if t[key] > 0]
+            if len(values) != printed[f"{key}_count"] or abs(sum(values) - printed[f"{key}_total"]) >= 0.05:
+                problems.append(
+                    f"{label}s are {len(values)} rows / {sum(values):,.2f} but the statement prints "
+                    f"{printed[f'{key}_count']} rows / {printed[f'{key}_total']:,.2f}"
+                )
+
+    ratio = 1 - len(breaks) / len(pairs) if pairs and has_balance else 0.0
+    return {"verified": not problems, "ratio": ratio, "breaks": breaks, "problems": problems}
+
+
+def find_printed_summary(pdf) -> Optional[dict]:
+    """Extract statement-printed opening balance and (when present) Dr/Cr summary totals."""
+    money = r"(-?[\d,]*\.\d{2})"
+    found = {}
+    first = pdf.pages[0].extract_text() or ""
+    m = re.search(rf"OPENING\s+BALANCE\s*:?\s*(?:INR|Rs\.?)?\s*{money}(?!\s*Dr)", first, re.I)
+    if m:
+        found["opening"] = signed_amount(m.group(1), is_balance=True)
+
+    for page in reversed(pdf.pages):
+        text = page.extract_text() or ""
+        if not re.search(r"Dr\s*Count\s*Cr\s*Count", text, re.I):
+            continue
+        m = re.search(rf"{money}\s+(\d+)\s+(\d+)\s+{money}\s+{money}\s+{money}", text)
+        if m:
+            found.update(
+                opening=signed_amount(m.group(1)),
+                debit_count=int(m.group(2)),
+                credit_count=int(m.group(3)),
+                debit_total=clean_amount(m.group(4)),
+                credit_total=clean_amount(m.group(5)),
+                closing=signed_amount(m.group(6)),
+            )
+        break
+    return found or None
+
+
+# ---------------------------------------------------------------------------
+# Strategy 0: balance-proven rows (independent of column header names)
+# ---------------------------------------------------------------------------
+
+MONEY_TOKEN_RE = re.compile(r"^-?(?:\d{1,3}(?:,\d{2,3})*|\d+)\.\d{2}(?:\s?\(?(?:Cr|Dr)\.?\)?)?$", re.I)
+
+
+def parse_via_balance_chain(pdf, opening: Optional[float] = None) -> Optional[list]:
+    """
+    A row is a line that starts with a date and holds at least two money values
+    (amount ... balance). Reference numbers have no decimals, so they are never
+    misread as money. Debit vs credit comes from how the running balance moved.
+    """
+    rows, current = [], None
+    detail_left = ref_x = None
+
+    for page in pdf.pages:
+        try:
+            words = page.extract_words(keep_blank_chars=False, x_tolerance=2, y_tolerance=2)
+        except Exception:
+            continue
+        for line in words_to_lines(words, y_tolerance=3):
+            if ref_x is None and any("date" in w["text"].lower() for w in line):
+                ref_x = next(
+                    (w["x0"] - 15 for w in line if re.match(r"(chq|cheque|ref)", w["text"], re.I)),
+                    None,
+                )
+            if any(w["text"].upper().startswith("SUMMARY") for w in line):
+                current = None
+
+            money = [w for w in line if MONEY_TOKEN_RE.match(w["text"])]
+            date, used = None, 0
+            if line[0]["x0"] < (page.width or 595) * 0.25:
+                for n in (1, 3):
+                    cand = " ".join(w["text"] for w in line[:n])
+                    if is_full_date(cand):
+                        date, used = clean_date_str(cand), n
+                        break
+
+            if date and len(money) >= 2:
+                text_words = [
+                    w for w in line[used:]
+                    if w not in money and not is_full_date(w["text"])
+                ]
+                if detail_left is None and text_words:
+                    detail_left = text_words[0]["x0"]
+                current = {
+                    "date": date,
+                    "details": [w["text"] for w in text_words if ref_x is None or w["x0"] < ref_x],
+                    "balance": signed_amount(money[-1]["text"], is_balance=True),
+                    "_amounts": [
+                        (clean_amount(w["text"]), w["x1"])
+                        for w in money[:-1]
+                        if clean_amount(w["text"])
+                    ],
+                    "_limit": money[0]["x0"],
+                }
+                rows.append(current)
+            elif (
+                current is not None
+                and detail_left is not None
+                and abs(line[0]["x0"] - detail_left) <= 3
+                and line[-1]["x1"] < current["_limit"]
+            ):
+                current["details"].extend(w["text"] for w in line)
+
+    if len(rows) < 2 or any(len(r["_amounts"]) != 1 for r in rows):
+        return None
+    rows = orient_chronologically(rows)
+
+    xs = {"debit": [], "credit": []}
+    for prev, cur in zip(rows, rows[1:]):
+        amount, x1 = cur["_amounts"][0]
+        delta = cur["balance"] - prev["balance"]
+        if abs(abs(delta) - amount) >= 0.05:
+            return None
+        side = "credit" if delta > 0 else "debit"
+        cur["debit"], cur["credit"] = 0.0, 0.0
+        cur[side] = amount
+        xs[side].append(x1)
+
+    if not xs["debit"] or not xs["credit"]:
+        return None
+    centre = {k: sum(v) / len(v) for k, v in xs.items()}
+    if abs(centre["debit"] - centre["credit"]) < 5:
+        return None
+    amount, x1 = rows[0]["_amounts"][0]
+    first = min(centre, key=lambda k: abs(centre[k] - x1))
+    rows[0]["debit"], rows[0]["credit"] = 0.0, 0.0
+    rows[0][first] = amount
+    if centre["debit"] > centre["credit"]:
+        for r in rows:
+            r["debit"], r["credit"] = r["credit"], r["debit"]
+    elif opening is not None:
+        delta = rows[0]["balance"] - opening
+        if abs(abs(delta) - amount) < 0.05:
+            rows[0]["debit"], rows[0]["credit"] = (0.0, amount) if delta > 0 else (amount, 0.0)
+
+    cleaned = []
+    for r in rows:
+        cleaned.append({
+            "date": r["date"],
+            "details": sanitize(" ".join(r["details"])),
+            "debit": round(float(r["debit"]), 2),
+            "credit": round(float(r["credit"]), 2),
+            "balance": round(float(r["balance"]), 2),
+        })
+    return cleaned
+
+
+# ---------------------------------------------------------------------------
 # Public entrypoint for API
 # ---------------------------------------------------------------------------
 
 def convert_pdf_bytes_to_excel(pdf_bytes: bytes, password: Optional[str] = None) -> dict:
     """
-    Parse a bank statement PDF (in-memory bytes) using all strategies in order,
-    validate the running balance, and return transactions, reconciliation,
-    strategy name, and single-worksheet Excel bytes.
+    Parse a bank statement PDF (in-memory bytes) trying verified-first strategies:
+    balance-chain -> tables -> anchored -> words -> text -> OCR fallback.
+    Returns transactions, reconciliation, verification report, strategy name,
+    and single-worksheet ("Bank Details") Excel bytes.
     """
     tmp_path = None
     try:
@@ -1202,49 +1390,55 @@ def convert_pdf_bytes_to_excel(pdf_bytes: bytes, password: Optional[str] = None)
 
         transactions = []
         strategy = "none"
+        report = None
 
         with pdf_handle as pdf:
-            # Strategy 1: Table extraction
-            try:
-                res = parse_via_tables(pdf)
-                if res:
-                    headers, raw_rows = res
-                    txns = table_rows_to_transactions(headers, raw_rows)
-                    if len(txns) >= 1 and any(t["debit"] or t["credit"] or t["balance"] for t in txns):
-                        transactions = repair_sides_from_balance_chain(orient_chronologically(infer_debit_credit(txns)))
-                        strategy = "tables"
-            except Exception:
-                pass
+            printed = find_printed_summary(pdf)
 
-            # Strategy 2a: Anchored multi-line rows
-            if not transactions:
-                try:
-                    txns = parse_via_anchored_rows(pdf)
-                    if txns:
-                        transactions = repair_sides_from_balance_chain(txns)
-                        strategy = "anchored"
-                except Exception:
-                    pass
+            def _tables(p):
+                res = parse_via_tables(p)
+                if not res:
+                    return []
+                headers, raw_rows = res
+                txns = table_rows_to_transactions(headers, raw_rows)
+                if not txns or not any(t["debit"] or t["credit"] or t["balance"] for t in txns):
+                    return []
+                return repair_sides_from_balance_chain(orient_chronologically(infer_debit_credit(txns)))
 
-            # Strategy 2b: Word-position extraction
-            if not transactions:
-                try:
-                    txns = parse_via_words(pdf)
-                    if len(txns) >= 1 and any(t["debit"] or t["credit"] or t["balance"] for t in txns):
-                        transactions = repair_sides_from_balance_chain(orient_chronologically(infer_debit_credit(txns)))
-                        strategy = "words"
-                except Exception:
-                    pass
+            def _words(p):
+                txns = parse_via_words(p)
+                if not txns or not any(t["debit"] or t["credit"] or t["balance"] for t in txns):
+                    return []
+                return repair_sides_from_balance_chain(orient_chronologically(infer_debit_credit(txns)))
 
-            # Strategy 3: Raw text fallback
-            if not transactions:
+            strategies = [
+                ("balance-chain", lambda p: parse_via_balance_chain(p, (printed or {}).get("opening"))),
+                ("tables", _tables),
+                ("anchored", parse_via_anchored_rows),
+                ("words", _words),
+                ("text", lambda p: repair_sides_from_balance_chain(orient_chronologically(infer_debit_credit(parse_via_text(p))))),
+            ]
+
+            best = ([], "none", None)
+            best_score = None
+
+            for name, fn in strategies:
                 try:
-                    txns = parse_via_text(pdf)
-                    if txns:
-                        transactions = repair_sides_from_balance_chain(orient_chronologically(infer_debit_credit(txns)))
-                        strategy = "text"
+                    txns = fn(pdf) or []
                 except Exception:
-                    pass
+                    continue
+                if not txns:
+                    continue
+                rep = chain_report(txns, printed)
+                if rep["verified"]:
+                    transactions, strategy, report = txns, name, rep
+                    break
+                score = (rep["ratio"], len(txns))
+                if best_score is None or score > best_score:
+                    best, best_score = (txns, name, rep), score
+
+            if not transactions and best[0]:
+                transactions, strategy, report = best
 
         # Strategy 4: OCR fallback for scanned/image PDFs (Tesseract or RapidOCR)
         if not transactions and _ocr_available():
@@ -1253,6 +1447,9 @@ def convert_pdf_bytes_to_excel(pdf_bytes: bytes, password: Optional[str] = None)
                 if txns:
                     transactions = repair_sides_from_balance_chain(orient_chronologically(infer_debit_credit(txns)))
                     strategy = "ocr"
+                    report = chain_report(transactions, None)
+                    report["verified"] = False
+                    report["problems"].append("read by OCR from a scanned PDF; compare with the original")
             except Exception:
                 pass
 
@@ -1263,11 +1460,15 @@ def convert_pdf_bytes_to_excel(pdf_bytes: bytes, password: Optional[str] = None)
             )
 
         reconciliation = validate_transactions(transactions)
+        if report is None:
+            report = chain_report(transactions, None)
         xlsx_bytes = build_bank_details_xlsx_bytes(transactions)
         return {
             "strategy": strategy,
             "transactions": transactions,
             "reconciliation": reconciliation,
+            "verified": bool(report["verified"]),
+            "verification_problems": list(report["problems"]),
             "xlsx_bytes": xlsx_bytes,
         }
     finally:

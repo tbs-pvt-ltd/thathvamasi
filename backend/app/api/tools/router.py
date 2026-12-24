@@ -129,11 +129,16 @@ async def pdf_to_excel_preview(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Could not process this PDF file.")
 
     rec = result["reconciliation"]
-    conv_status = "balanced" if rec.get("is_balanced") else "mismatch"
+    verified = bool(result.get("verified", rec.get("is_balanced")))
+    problems = result.get("verification_problems") or []
+    conv_status = "balanced" if verified else ("mismatch" if not rec.get("is_balanced") else "unverified")
+    if not verified and out_name.startswith("Output_"):
+        out_name = f"Output_UNVERIFIED_{out_name[len('Output_'):]}"
     log_id = await _save_conversion_log(
         db, file.filename, out_name, pdf_bytes,
         strategy=result["strategy"], conv_status=conv_status,
         reconciliation=rec, xlsx_bytes=result["xlsx_bytes"],
+        error_message="; ".join(problems) if problems else None,
     )
 
     return {
@@ -142,6 +147,8 @@ async def pdf_to_excel_preview(
         "filename": out_name,
         "sheet_name": "Bank Details",
         "strategy": result["strategy"],
+        "verified": verified,
+        "verification_problems": problems,
         "reconciliation": rec,
         "transactions": result["transactions"],
         "xlsx_base64": base64.b64encode(result["xlsx_bytes"]).decode("ascii"),
@@ -176,10 +183,16 @@ async def pdf_to_excel_download(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Could not process this PDF file.")
 
     rec = result["reconciliation"]
+    verified = bool(result.get("verified", rec.get("is_balanced")))
+    problems = result.get("verification_problems") or []
+    conv_status = "balanced" if verified else ("mismatch" if not rec.get("is_balanced") else "unverified")
+    if not verified and out_name.startswith("Output_"):
+        out_name = f"Output_UNVERIFIED_{out_name[len('Output_'):]}"
     await _save_conversion_log(
         db, file.filename, out_name, pdf_bytes,
-        strategy=result["strategy"], conv_status="balanced" if rec.get("is_balanced") else "mismatch",
+        strategy=result["strategy"], conv_status=conv_status,
         reconciliation=rec, xlsx_bytes=result["xlsx_bytes"],
+        error_message="; ".join(problems) if problems else None,
     )
 
     return Response(
